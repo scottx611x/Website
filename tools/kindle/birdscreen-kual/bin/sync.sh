@@ -23,6 +23,9 @@ LOCK=/tmp/birdscreen.lock
 mkdir "$LOCK" 2>/dev/null || exit 0
 trap 'rmdir "$LOCK"' EXIT INT TERM
 
+# The morning paper rides along with every sync (a no-op once it's here).
+[ -z "$MANUAL" ] && /bin/sh "$EXT/bin/paper.sh" </dev/null >/dev/null 2>&1 &
+
 log() {
     echo "$(date '+%Y-%m-%d %H:%M') $*" >> "$LOG"
     # From KUAL's "Sync now", also show it on screen.

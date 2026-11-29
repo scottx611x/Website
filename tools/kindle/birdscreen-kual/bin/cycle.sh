@@ -68,6 +68,9 @@ run)
                 [ -n "$bird" ] && "$FBINK" -q -c -f -g file="$bird" >/dev/null 2>&1
                 shown=$bird
                 log "asleep: showing $(basename "$bird" .png)"
+            else
+                # A person woke it: fetch the morning paper once Wi-Fi is back.
+                /bin/sh "$EXT/bin/paper.sh" wake </dev/null >/dev/null 2>&1 &
             fi
             due=0
             ;;
