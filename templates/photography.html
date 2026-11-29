@@ -247,8 +247,29 @@
           .then(function (res) {
             if (!res.ok) throw 0;
             if (el) { el.classList.add("saved"); setTimeout(function () { el.classList.remove("saved"); }, 1200); }
+            // The detail view holds its own copy of every photo; keep it current.
+            if (res.photo && window.bfPhotoPatched) window.bfPhotoPatched(res.photo);
           }).catch(function () { if (el) el.classList.add("save-failed"); });
     }
+    // An edit made in the detail view: bring this photo's card up to date,
+    // so closing the overlay never shows the values from before.
+    window.pgCardPatched = function (ph) {
+        var card = document.querySelector('#pg-grid .shot[data-id="' + ph.id + '"]');
+        if (!card) return;
+        var f = card.querySelectorAll(".photo-edit .pe-field");
+        if (f.length >= 5) {
+            f[0].value = ph.title || ""; f[1].value = ph.species || "";
+            f[2].value = ph.location || ""; f[3].value = ph.date || "";
+            f[4].value = (ph.tags || []).join(", ");
+        }
+        card.classList.toggle("pg-hidden", !!ph.hidden);
+        var b = card.querySelector(".pe-hide");
+        if (b) {
+            b.setAttribute("aria-pressed", ph.hidden ? "true" : "false");
+            b.innerHTML = ph.hidden ? "&#8634; restore to gallery" : "&times; hide from gallery";
+        }
+        var t = card.querySelector(".pg-title"); if (t) t.textContent = ph.title || "";
+    };
     // Hide/restore: the card dims in place rather than vanishing, so the undo
     // is always right where the mistake happened.
     function photoHide(btn) {

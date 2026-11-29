@@ -243,9 +243,9 @@ body.field-view .gallery-header.is-stuck{
    screen without a click, so this fills the window instead and looks the
    same; × / Esc / swipe down drop back to the ordinary detail view. */
 .bf-stage.imm{position:fixed;inset:0;z-index:45}
-/* A photography subject: stars and the yard's recordings are bird things. */
-.bf-over[data-kind="subject"] #bf-ostaronly,.bf-over[data-kind="subject"] #bf-ostar,
-.bf-over[data-kind="subject"] #bf-ocurate{display:none}
+/* A photography subject: stars and the yard's recordings are bird things.
+   Its curate button stays: the sheet holds the photo panel (curate.js). */
+.bf-over[data-kind="subject"] #bf-ostaronly,.bf-over[data-kind="subject"] #bf-ostar{display:none}
 .bf-over.imm-on .bf-oclose{display:none}
 /* The loading mark sits on a small dark disc: a bare white ring vanished
    against a pale sky, which is half of what gets photographed. It fades in
@@ -3014,9 +3014,56 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
      star, the out-of-area triangle, the dimming of a hidden frame) when a save
      lands. */
   var sheet = $("bf-curate");
-  var panel = (sheet && window.BirdCurate)
-    ? window.BirdCurate.mount($("bf-sheet-body"), { onPatch: afterPatch })
+  /* /photography edits photos, not bird frames: its own panel and endpoint.
+     The bird panel used to mount here too, and wrote photo edits into the
+     birds' overrides, where nothing ever read them. */
+  var CUR = PHOTO ? window.PhotoCurate : window.BirdCurate;
+  var panel = (sheet && CUR)
+    ? CUR.mount($("bf-sheet-body"), { onPatch: PHOTO ? afterPhotoPatch : afterPatch })
     : null;
+
+  /* A photo frame, in the photo panel's shape. f.photo is what the server
+     stored; tags and hidden live on the frame itself. */
+  function toPhotoFrame(f) {
+    if (!f || !f.pid) return null;
+    var ph = f.photo || {};
+    return { id: f.pid, title: ph.title || "", species: ph.species || "",
+             location: ph.location || "", date: ph.date || f.date || "",
+             tags: (f.tags || []).slice(), hidden: !!f.hid };
+  }
+
+  /* One photo changed (here or on its gallery card): fold the stored photo
+     into every copy of its frame, the subject's own and the walk's, then
+     repaint the stage and the card. */
+  function photoPatched(ph) {
+    if (!ph || !ph.id) return;
+    var apply = function (f) {
+      if (!f || f.pid !== ph.id) return;
+      f.photo = { title: ph.title || "", species: ph.species || "", location: ph.location || "", date: ph.date || "" };
+      f.tags = ph.tags || []; f.hid = ph.hidden ? 1 : 0;
+      f.date = ph.date || null;
+      var sk = f.sk || cur, nm = (sk && SUBJ[sk] && SUBJ[sk].name) || "";
+      f.cap = (ph.title || "").trim() && (ph.title || "").trim() !== nm ? ph.title.trim() : null;
+    };
+    Object.keys(SUBJ).forEach(function (k) { SUBJ[k].frames.forEach(apply); });
+    (frames || []).forEach(apply);
+    if (allFrames && allFrames !== frames) allFrames.forEach(apply);
+    var f = frames[fi];
+    if (f && f.pid === ph.id && over.classList.contains("open")) {
+      var t = document.querySelector('#bf-ostrip [data-i="' + fi + '"]');
+      if (t) t.classList.toggle("hid", !!f.hid);
+      paintCaption(f);
+      curateSync();
+    }
+  }
+  window.bfPhotoPatched = photoPatched;
+
+  function afterPhotoPatch(pf, j) {
+    var ph = (j && j.photo) || null;
+    if (!ph) return;
+    photoPatched(ph);
+    if (typeof window.pgCardPatched === "function") window.pgCardPatched(ph);
+  }
 
   /* The field's frames carry short keys from /birds/species/<slug>.json; the
      panel speaks one vocabulary for every surface. One adapter, so a rename on
@@ -3077,7 +3124,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
   function curateSync() {
     if (!panel) return;
     var f = frames[fi];
-    var pf = toPanelFrame(f);
+    var pf = PHOTO ? toPhotoFrame(f) : toPanelFrame(f);
     panel.bind(pf);
     $("bf-oimg").classList.toggle("hid", !!(f && f.hid));
     $("bf-cwhich").textContent = pf

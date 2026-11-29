@@ -517,8 +517,12 @@ def _photo_subjects(photos):
         rec["frames"].append({
             "thumb": p.get("thumb") or p.get("image"), "full": p.get("image"),
             "orig": None, "date": date or None, "where": place or None,
-            "vid": 0, "pid": p.get("id"), "idx": 0, "away": 0, "star": 0, "hid": 0,
+            "vid": 0, "pid": p.get("id"), "idx": 0, "away": 0, "star": 0,
+            "hid": 1 if p.get("hidden") else 0,
             "w": p.get("w"), "h": p.get("h"), "tags": p.get("tags") or [],
+            # The photo's own fields as stored, for the detail view's curate
+            # sheet: it edits what the gallery card edits, not a bird frame.
+            "photo": {k: p.get(k) or "" for k in ("title", "species", "location", "date")},
             # the photo's own title where it says more than the subject
             # ("Sadie, shaking dry" under Sadie), for the stage caption
             "cap": (p.get("title") or "").strip()

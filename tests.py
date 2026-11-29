@@ -1484,6 +1484,19 @@ class ShareTestCase(GenericTestBase):
 
 
 class WildlifeTitleTestCase(unittest.TestCase):
+    def test_photo_detail_frames_carry_the_curated_fields(self):
+        # The detail view's curate sheet edits these; before, every frame
+        # said hid 0 and had no title, so a hidden photo looked visible there.
+        import index
+        subj = index._photo_subjects([
+            {"id": "a1", "title": "Coyote", "species": "Coyote (Canis latrans)",
+             "location": "Back field", "date": "2026-11-11", "tags": ["mammal"],
+             "hidden": True, "image": "i", "thumb": "t"}])
+        f = next(iter(subj.values()))["frames"][0]
+        self.assertEqual(f["hid"], 1)
+        self.assertEqual(f["photo"], {"title": "Coyote", "species": "Coyote (Canis latrans)",
+                                      "location": "Back field", "date": "2026-11-11"})
+
     def test_wildlife_publish_merges_into_live_store(self):
         import io, json as _json, os, tempfile
         from PIL import Image

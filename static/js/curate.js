@@ -16,8 +16,9 @@
  * an `onPatch` callback to repaint whatever it draws around the panel
  * (captions, filmstrip, grid cards).
  *
- * Bird frames only. /photography edits a different store through
- * /photography/edit and keeps its own path.
+ * Bird frames are BirdCurate. /photography edits a different store through
+ * /photography/edit, and its frames get PhotoCurate below: the same fields
+ * the gallery card edits, so the detail view and the grid cannot disagree.
  */
 (function (w, d) {
     "use strict";
@@ -337,5 +338,117 @@
 
     w.BirdCurate = {
         mount: function (root, opts) { return root ? new Panel(root, opts) : null; }
+    };
+
+    /* /photography. A photo is not a bird frame: no post, no carousel index,
+     * no Instagram dates. It has a title, species, location, date, tags and a
+     * hidden flag, saved one field at a time to /photography/edit. The
+     * detail view once mounted the bird panel here, which wrote every edit
+     * into the birds' overrides under the photo's id: saved, and invisible. */
+    function PhotoPanel(root, opts) {
+        this.root = root;
+        this.opts = opts || {};
+        this.frame = null;
+        this.build();
+    }
+
+    PhotoPanel.prototype.build = function () {
+        var p = this, r = this.root;
+        r.classList.add("cur");
+        r.innerHTML = "";
+        this.title = Panel.prototype.field(r, "text", "title", "Title");
+        this.species = Panel.prototype.field(r, "text", "species (optional)", "Species");
+        this.location = Panel.prototype.field(r, "text", "location", "Location");
+        var dates = el("div", "cur-dates");
+        this.date = Panel.prototype.dateField(dates, "taken", "Date taken");
+        r.appendChild(dates);
+        this.tags = Panel.prototype.field(r, "text", "tags, comma-separated", "Tags");
+        if (d.getElementById("photoTagList")) this.tags.setAttribute("list", "photoTagList");
+        var row = el("div", "cur-actions");
+        this.hide = Panel.prototype.toggle(row, "cur-hide", ICON.hide, "Hide");
+        r.appendChild(row);
+        this.note = el("p", "cur-note");
+        r.appendChild(this.note);
+
+        [["title", this.title], ["species", this.species], ["location", this.location],
+         ["date", this.date], ["tags", this.tags]].forEach(function (pair) {
+            var key = pair[0], node = pair[1];
+            node.addEventListener("change", function () { p.save(key, node); });
+            node.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" && node.type !== "date") { e.preventDefault(); node.blur(); }
+            });
+        });
+        this.hide.addEventListener("click", function () { p.toggleHidden(); });
+        r.addEventListener("keydown", function (e) { e.stopPropagation(); });
+        r.addEventListener("click", function (e) { e.stopPropagation(); });
+    };
+
+    PhotoPanel.prototype.say = Panel.prototype.say;
+
+    PhotoPanel.prototype.bind = function (frame) {
+        this.frame = frame;
+        var ok = !!(frame && frame.id);
+        this.root.classList.toggle("is-empty", !ok);
+        [this.title, this.species, this.location, this.date, this.tags, this.hide]
+            .forEach(function (n) { n.disabled = !ok; n.classList.remove("saved", "save-failed"); });
+        this.say("");
+        if (!ok) return;
+        this.title.value = frame.title || "";
+        this.species.value = frame.species || "";
+        this.location.value = frame.location || "";
+        this.date.value = (frame.date || "").slice(0, 10);
+        this.tags.value = (frame.tags || []).join(", ");
+        this.paintHide();
+    };
+
+    PhotoPanel.prototype.paintHide = function () {
+        var h = !!(this.frame && this.frame.hidden);
+        this.hide.classList.toggle("on", h);
+        this.hide.setAttribute("aria-pressed", h ? "true" : "false");
+        this.hide.innerHTML = (h ? ICON.show : ICON.hide) + "<span>" + (h ? "Restore" : "Hide") + "</span>";
+    };
+
+    /* The server answers with the whole stored photo; that, not what was
+     * typed, is what the frame becomes (tags come back trimmed and de-duplicated). */
+    PhotoPanel.prototype.commit = function (patch, node, label) {
+        var p = this, f = this.frame;
+        if (!f) return;
+        if (node) node.disabled = true;
+        post("/photography/edit", Object.assign({ id: f.id }, patch)).then(function (j) {
+            var ph = j.photo || {};
+            ["title", "species", "location", "date"].forEach(function (k) { f[k] = ph[k] || ""; });
+            f.tags = ph.tags || [];
+            f.hidden = !!ph.hidden;
+            if (p.frame === f) { p.bind(f); flash(node, true); p.say(label + " saved"); }
+            if (p.opts.onPatch) p.opts.onPatch(f, j);
+        }).catch(function () {
+            flash(node, false);
+            p.say("could not save", true);
+        }).finally(function () {
+            if (node) node.disabled = false;
+        });
+    };
+
+    PhotoPanel.prototype.save = function (key, node) {
+        var f = this.frame;
+        if (!f) return;
+        if (key === "tags") {
+            var list = node.value.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+            if (list.join(",") === (f.tags || []).join(",")) return;
+            return this.commit({ tags: list }, node, "tags");
+        }
+        var v = key === "date" ? node.value : node.value.trim();
+        if (v === (f[key] || "")) return;
+        var patch = {}; patch[key] = v;
+        this.commit(patch, node, key);
+    };
+
+    PhotoPanel.prototype.toggleHidden = function () {
+        if (!this.frame) return;
+        this.commit({ hidden: !this.frame.hidden }, this.hide, this.frame.hidden ? "restore" : "hide");
+    };
+
+    w.PhotoCurate = {
+        mount: function (root, opts) { return root ? new PhotoPanel(root, opts) : null; }
     };
 })(window, document);
