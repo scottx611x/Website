@@ -28,8 +28,11 @@ running() { [ -s "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
 
 # A random bird from the pool, never the one already on screen ($1).
 random_bird() {
+    # The seed must stay small: BusyBox awk saturates a long one like
+    # "<epoch><pid><n>", which gave the same rand() every time.
+    seed=$(od -An -N2 -tu2 /dev/urandom 2>/dev/null | tr -d ' ')
     ls "$POOLDIR"/*.png 2>/dev/null |
-        awk -v seed="$(date +%s)$$$2" -v last="$1" 'BEGIN { srand(seed) }
+        awk -v seed="${seed:-$$}" -v last="$1" 'BEGIN { srand(seed) }
             $0 != last { b[++n] = $0 } END { if (n) print b[int(rand() * n) + 1]; else print last }'
 }
 
