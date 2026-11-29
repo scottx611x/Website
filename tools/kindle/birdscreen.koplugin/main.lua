@@ -17,8 +17,10 @@ what was there.
 
 Bird mode (Tools > Bird mode, also a gesture action) shows the same birds
 full screen for a small child: a tap or swipe anywhere shows another bird,
-and every other touch is swallowed, so nothing else can be opened. Only a
-long press along the top edge closes it.
+and every other touch is swallowed, so nothing else can be opened. Each bird
+stays at least DWELL seconds; taps before then are ignored, so a flurry of
+taps doesn't flick through the deck. Only a long press along the top edge
+closes it.
 --]]--
 
 local DataStorage = require("datastorage")
@@ -41,6 +43,7 @@ local SITE = "https://www.scott-ouellette.com/birds/"
 local DIR = DataStorage:getDataDir() .. "/birdscreen"
 local SYNC_SH = "/mnt/us/extensions/birdscreen/bin/sync.sh" -- also updates Amazon's sleep screen
 local MIN_INTERVAL = 3 * 3600 -- seconds between automatic syncs
+local DWELL = 3 -- seconds each Bird mode bird stays before a tap can change it
 local EXIT_STRIP = 0.08 -- Bird mode closes on a long press in this top share of the screen
 -- KUAL > Bird screen > Bird mode leaves this file and starts KOReader; we then
 -- open Bird mode at once and quit KOReader when it closes, back to Amazon's home.
@@ -150,6 +153,11 @@ function BirdMode:init()
         Spread = { GestureRange:new{ ges = "spread", range = range } },
         MultiSwipe = { GestureRange:new{ ges = "multiswipe", range = range } },
     }
+    -- The first bird gets its dwell too, so the tap that opened Bird mode
+    -- (or the next one) doesn't skip it.
+    self.wake = function() self.resting = false end
+    self.resting = true
+    UIManager:scheduleIn(DWELL, self.wake)
     self:showBird()
 end
 
@@ -171,6 +179,10 @@ function BirdMode:onShow()
 end
 
 function BirdMode:nextBird()
+    -- Ignore taps while the current bird is still landing (see DWELL).
+    if self.resting then return true end
+    self.resting = true
+    UIManager:scheduleIn(DWELL, self.wake)
     self:showBird()
     -- A full (flashing) refresh each time, so no ghost of the last bird remains.
     UIManager:setDirty(self, function() return "full", self.dimen end)
@@ -198,6 +210,7 @@ BirdMode.onSpread = swallow
 BirdMode.onMultiSwipe = swallow
 
 function BirdMode:onCloseWidget()
+    UIManager:unschedule(self.wake)
     if self[1] then self[1]:free() end
     UIManager:setDirty(nil, "full")
     if self.on_close then UIManager:nextTick(self.on_close) end
