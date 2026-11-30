@@ -15,7 +15,6 @@
 US=${BIRDSCREEN_US:-/mnt/us}
 EXT=$US/extensions/birdscreen
 POOLDIR=$US/koreader/birdscreen
-FBINK=$US/koreader/fbink
 INTERVAL=${BIRDSCREEN_INTERVAL:-3600} # seconds between birds
 PID=/tmp/birdscreen-cycle.pid
 LIPC_PID=/tmp/birdscreen-cycle.lipc.pid
@@ -54,21 +53,39 @@ run)
     due=0
     shown=""
     count=0
+    alarm=0
     while read -r event _rest; do
         case "$event" in
         readyToSuspend*)
+            # After an alarm wake, draw the new bird now rather than at the
+            # wake itself: on waking, powerd passes through its screen-saver
+            # state and the framework repaints its own sleep screen, which
+            # covered a bird drawn any earlier. readyToSuspend comes after
+            # that, with ~30 s before the Kindle sleeps again.
+            if [ "$alarm" = 1 ]; then
+                alarm=0
+                count=$((count + 1))
+                bird=$(random_bird "$shown" "$count")
+                if [ -n "$bird" ]; then
+                    sleep 1
+                    # The Kindle's own eips: KOReader's fbink is built without
+                    # image support ("Image support is disabled"), so it
+                    # never drew a bird; its failure went unlogged.
+                    /usr/sbin/eips -f -g "$bird" >/dev/null 2>&1
+                    rc=$?
+                    shown=$bird
+                    log "asleep: showing $(basename "$bird" .png) (eips $rc)"
+                fi
+            fi
             lipc-set-prop -i com.lab126.powerd rtcWakeup "$INTERVAL"
             due=$(( $(date +%s) + INTERVAL ))
             ;;
         wakeupFromSuspend*)
             # Our alarm, not the power button? (allow a minute of clock slop)
             if [ "$due" -gt 0 ] && [ "$(date +%s)" -ge $((due - 60)) ]; then
-                count=$((count + 1))
-                bird=$(random_bird "$shown" "$count")
-                [ -n "$bird" ] && "$FBINK" -q -c -f -g file="$bird" >/dev/null 2>&1
-                shown=$bird
-                log "asleep: showing $(basename "$bird" .png)"
+                alarm=1
             else
+                alarm=0
                 # A person woke it: fetch the morning paper once Wi-Fi is back.
                 /bin/sh "$EXT/bin/paper.sh" wake </dev/null >/dev/null 2>&1 &
             fi
