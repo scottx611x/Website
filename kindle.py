@@ -16,7 +16,11 @@ MARGIN = 56
 GRAYS = 16  # the Paperwhite 3 panel shows 16 levels
 
 
-POOL = 100  # birds the device holds at once; it shows a random one per sleep
+# Birds the device holds at once; it shows a random one per sleep. Set well
+# above the number of starred stills (about 240) so the Kindle carries every
+# starred bird; it is only a ceiling for storage (about 375 KB a bird, held
+# twice: KOReader's folder and Amazon's) and for the hourly sync's hashing.
+POOL = 400
 
 
 def starred_frames(shots, starred):

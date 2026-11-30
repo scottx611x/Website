@@ -1,7 +1,7 @@
 #!/bin/sh
 # Bird screen sync, run hourly by cron (and from KUAL > Bird screen > Sync now).
 #
-# Keeps the latest starred birds (the site picks how many) from scott-ouellette.com on the Kindle,
+# Keeps every starred bird (up to the site's ceiling) from scott-ouellette.com on the Kindle,
 # whatever reader is open:
 #   /mnt/us/koreader/birdscreen/<key>.png     KOReader's sleep screen folder
 #   /mnt/us/linkss/screensavers/              Amazon's (ScreenSavers hack)
