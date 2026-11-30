@@ -2626,10 +2626,11 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     famMode = fam;
     over.dataset.kind = fam ? "family" : (subj ? "subject" : "species");
     // A family has no lifer rank and no single call, so those rows would read
-    // as missing data rather than as not applicable.
+    // as missing data rather than as not applicable. A subject has no
+    // "Category" row: across a walk it was the commonest tag (Sadie's 93 beat
+    // mammal's 91 beside a mink), and the subtitle already names the photo's tags.
     (subj
       ? [["Photos", imgN],
-         ["Category", (d.tags && d.tags[0]) || "\u2014"],
          ["First", prettyDay(d.first)],
          ["Latest", prettyDay(d.last)]]
       : fam
