@@ -48,8 +48,31 @@ if ! fetch "${BASE}latest.txt" "$TMP"; then
     [ "$MODE" = manual ] && say "Paper: couldn't reach the server (Wi-Fi: $(lipc-get-prop com.lab126.wifid cmState 2>/dev/null))"
     exit 1
 fi
-SRC=$(sed -n 1p "$TMP"); NAME=$(sed -n 2p "$TMP")
+SRC=$(sed -n 1p "$TMP"); NAME=$(sed -n 2p "$TMP"); UPLOAD=$(sed -n 3p "$TMP")
 case "$SRC$NAME" in */*|*..*|"") log "bad latest.txt"; exit 1 ;; esac
+
+# Highlights: send the Mac the newspaper entries from Amazon's clippings file
+# (only blocks whose title starts "Today", so book highlights stay here), via
+# the presigned upload link on line 3. Only when they changed since last time.
+CLIPS="$DOCS/My Clippings.txt"
+case "$UPLOAD" in https://*)
+    if [ -s "$CLIPS" ]; then
+        # The file can start with a byte-order mark, so "Today" may sit a few bytes in.
+        awk '{ sub(/\r$/, ""); line = $0 }
+             line == "==========" { if (keep) printf "%s==========\n", buf; buf = ""; n = 0; keep = 0; next }
+             { n++; if (n == 1) { i = index(line, "Today"); keep = (i >= 1 && i <= 4) }; buf = buf line "\n" }' "$CLIPS" > /tmp/paper-clips.txt
+        sum=$(md5sum /tmp/paper-clips.txt | cut -d' ' -f1)
+        if [ -s /tmp/paper-clips.txt ] && [ "$sum" != "$(cat "$EXT/clips.md5" 2>/dev/null)" ]; then
+            if curl -fsS --cacert "$CA" -m 60 -T /tmp/paper-clips.txt "$UPLOAD" >/dev/null 2>&1 ||
+               curl -fsS -k -m 60 -T /tmp/paper-clips.txt "$UPLOAD" >/dev/null 2>&1; then
+                echo "$sum" > "$EXT/clips.md5"
+                log "sent $(grep -c '^==========' /tmp/paper-clips.txt) highlights"
+            else
+                log "highlights upload failed"
+            fi
+        fi
+    fi ;;
+esac
 
 if [ -f "$DOCS/$NAME" ]; then
     [ "$MODE" = manual ] && say "Paper: you already have ${NAME%.azw3}"
