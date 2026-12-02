@@ -90,7 +90,7 @@ else
 fi
 
 # Keep only the newest issues (names sort by date).
-ls "$DOCS" | grep -E '^Today [0-9]{4}-[0-9]{2}-[0-9]{2}\.azw3$' | sort -r | tail -n +$((KEEP + 1)) |
+ls "$DOCS" | grep -E '^Today [0-9]{4}-[0-9]{2}-[0-9]{2}( [a-z]+)?\.azw3$' | sort -r | tail -n +$((KEEP + 1)) |
     while read -r old; do
         rm -f "$DOCS/$old"
         rm -rf "$DOCS/${old%.azw3}.sdr" "$DOCS/${old%.azw3}"_*.sdr
