@@ -1,5 +1,5 @@
 #!/bin/sh
-# paper.sh [manual|wake]: download today's morning paper to the Amazon home screen.
+# paper.sh [manual|wake]: download the newest "Today" paper (built each evening) to the Amazon home screen.
 #
 # The Mac publishes each issue to an unlisted S3 path, which is written in
 # paper.url (one line, ending in /). latest.txt there names the newest issue:

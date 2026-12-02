@@ -51,8 +51,14 @@ write_menu() {
                 {"name": "$sync_label", "priority": 1, "action": "/bin/sh", "params": "$EXT/bin/toggle.sh sync", "exitmenu": false, "refresh": true},
                 {"name": "$cycle_label", "priority": 2, "action": "/bin/sh", "params": "$EXT/bin/toggle.sh cycle", "exitmenu": false, "refresh": true},
                 {"name": "Sync now", "priority": 3, "action": "/bin/sh", "params": "$EXT/bin/sync.sh manual", "exitmenu": false},
-                {"name": "Get today's paper", "priority": 4, "action": "/bin/sh", "params": "$EXT/bin/paper.sh manual", "exitmenu": false},
-                {"name": "$ssh_label", "priority": 5, "action": "/bin/sh", "params": "$EXT/bin/toggle.sh ssh", "exitmenu": false, "refresh": true}
+                {"name": "$ssh_label", "priority": 4, "action": "/bin/sh", "params": "$EXT/bin/toggle.sh ssh", "exitmenu": false, "refresh": true}
+            ]
+        },
+        {
+            "name": "Today (paper)",
+            "priority": 1,
+            "items": [
+                {"name": "Get tonight's paper", "priority": 0, "action": "/bin/sh", "params": "$EXT/bin/paper.sh manual", "exitmenu": false}
             ]
         }
     ]
