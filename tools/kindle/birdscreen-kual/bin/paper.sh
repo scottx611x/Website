@@ -7,6 +7,8 @@
 #   line 2  the name on the Kindle (Today 2026-11-29.azw3)
 # Issues land in /mnt/us/documents, where Amazon's reader lists them. Only the
 # newest KEEP issues are kept, with their reading-position (.sdr) folders.
+# books.txt there (optional) lists one-off books, "file|Kindle name" per line:
+# each is downloaded once and never pruned.
 #
 #   manual  run from KUAL: show the result on screen
 #   wake    run after the Kindle wakes: wait up to two minutes for Wi-Fi first
@@ -73,6 +75,24 @@ case "$UPLOAD" in https://*)
         fi
     fi ;;
 esac
+
+# Books: occasional one-off books published next to the paper (morning-paper's
+# ops/publish_book.sh). books.txt has one "file on S3|name on the Kindle" per
+# line; each is downloaded once and never pruned. A missing books.txt is normal.
+if fetch "${BASE}books.txt" /tmp/paper-books.txt 2>/dev/null; then
+    while IFS='|' read -r bsrc bname; do
+        case "$bsrc$bname" in */*|*..*|"") continue ;; esac
+        case "$bname" in *.azw3) ;; *) continue ;; esac
+        [ -f "$DOCS/$bname" ] && continue
+        if fetch "${BASE}$bsrc" "$DOCS/.book.part" && [ -s "$DOCS/.book.part" ]; then
+            mv -f "$DOCS/.book.part" "$DOCS/$bname"
+            say "Book: ${bname%.azw3} is on the home screen"
+        else
+            rm -f "$DOCS/.book.part"
+            log "book download of $bname failed"
+        fi
+    done < /tmp/paper-books.txt
+fi
 
 if [ -f "$DOCS/$NAME" ]; then
     [ "$MODE" = manual ] && say "Paper: you already have ${NAME%.azw3}"
