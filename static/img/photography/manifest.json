@@ -1,5 +1,67 @@
 [
   {
+    "id": "641e57fe2327",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/641e57fe2327.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/641e57fe2327.jpg",
+    "title": "Eastern Chipmunk",
+    "species": "Eastern Chipmunk (Tamias striatus)",
+    "location": "",
+    "date": "2026-11-21",
+    "tags": [
+      "mammal",
+      "chipmunk"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "4a8471e0511b",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/4a8471e0511b.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/4a8471e0511b.jpg",
+    "title": "American Mink",
+    "species": "American Mink (Neogale vison)",
+    "location": "",
+    "date": "2026-11-18",
+    "tags": [
+      "mammal",
+      "mink"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "fd8e701c55cc",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/fd8e701c55cc.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/fd8e701c55cc.jpg",
+    "title": "American Mink",
+    "species": "American Mink (Neogale vison)",
+    "location": "",
+    "date": "2026-11-18",
+    "tags": [
+      "mammal",
+      "mink"
+    ],
+    "w": 2048,
+    "h": 1365,
+    "hidden": true
+  },
+  {
+    "id": "3e74bed797e9",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/3e74bed797e9.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/3e74bed797e9.jpg",
+    "title": "American Mink",
+    "species": "American Mink (Neogale vison)",
+    "location": "",
+    "date": "2026-11-18",
+    "tags": [
+      "mammal",
+      "mink"
+    ],
+    "w": 2048,
+    "h": 1365,
+    "hidden": true
+  },
+  {
     "id": "de8d5f97398a",
     "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/de8d5f97398a.jpg",
     "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/de8d5f97398a.jpg",
@@ -12,7 +74,8 @@
       "deer"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "hidden": true
   },
   {
     "id": "94765bcaaeb7",
@@ -45,6 +108,36 @@
     "h": 1365
   },
   {
+    "id": "a66940424203",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a66940424203.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a66940424203.jpg",
+    "title": "Vizsla",
+    "species": "Domestic Dog (Canis familiaris)",
+    "location": "",
+    "date": "2026-11-14",
+    "tags": [
+      "mammal",
+      "dog"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "899473d2d958",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/899473d2d958.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/899473d2d958.jpg",
+    "title": "Vizsla",
+    "species": "Domestic Dog (Canis familiaris)",
+    "location": "",
+    "date": "2026-11-14",
+    "tags": [
+      "mammal",
+      "dog"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
     "id": "30609a742da0",
     "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/30609a742da0.jpg",
     "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/30609a742da0.jpg",
@@ -57,7 +150,8 @@
       "coyote"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "hidden": true
   },
   {
     "id": "909d8f8a78e3",
@@ -75,6 +169,85 @@
     "h": 1365
   },
   {
+    "id": "55f5661d7f64",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/55f5661d7f64.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/55f5661d7f64.jpg",
+    "title": "Coyote",
+    "species": "Coyote (Canis latrans)",
+    "location": "",
+    "date": "2026-11-11",
+    "tags": [
+      "mammal",
+      "coyote"
+    ],
+    "w": 2048,
+    "h": 1365,
+    "hidden": true
+  },
+  {
+    "id": "aec4fc9d7e25",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/aec4fc9d7e25.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/aec4fc9d7e25.jpg",
+    "title": "Coyote",
+    "species": "Coyote (Canis latrans)",
+    "location": "",
+    "date": "2026-11-11",
+    "tags": [
+      "mammal",
+      "coyote"
+    ],
+    "w": 2048,
+    "h": 1365,
+    "hidden": true
+  },
+  {
+    "id": "58d08fc213a1",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/58d08fc213a1.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/58d08fc213a1.jpg",
+    "title": "Coyote",
+    "species": "Coyote (Canis latrans)",
+    "location": "",
+    "date": "2026-11-11",
+    "tags": [
+      "mammal",
+      "coyote"
+    ],
+    "w": 2048,
+    "h": 1365,
+    "hidden": true
+  },
+  {
+    "id": "3aaff9699056",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/3aaff9699056.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/3aaff9699056.jpg",
+    "title": "Coyote",
+    "species": "Coyote (Canis latrans)",
+    "location": "",
+    "date": "2026-11-11",
+    "tags": [
+      "mammal",
+      "coyote"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "6a6f8bfd64aa",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/6a6f8bfd64aa.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/6a6f8bfd64aa.jpg",
+    "title": "Coyote",
+    "species": "Coyote (Canis latrans)",
+    "location": "",
+    "date": "2026-11-11",
+    "tags": [
+      "mammal",
+      "coyote"
+    ],
+    "w": 2048,
+    "h": 1365,
+    "hidden": true
+  },
+  {
     "id": "89f442bc01fb",
     "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/89f442bc01fb.jpg",
     "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/89f442bc01fb.jpg",
@@ -85,6 +258,703 @@
     "tags": [
       "insect",
       "dragonfly"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "fcc759479abd",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/fcc759479abd.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/fcc759479abd.jpg",
+    "title": "Sadie Airborne Grin",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "d8c7841de3d7",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/d8c7841de3d7.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/d8c7841de3d7.jpg",
+    "title": "Sadie Amber Eye Closeup",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "48067effd202",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/48067effd202.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/48067effd202.jpg",
+    "title": "Sadie Barefoot Chase",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "39cced821df6",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/39cced821df6.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/39cced821df6.jpg",
+    "title": "Sadie Beach Stroll",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "walk"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "132bc8dec6dc",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/132bc8dec6dc.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/132bc8dec6dc.jpg",
+    "title": "Sadie Bubble Hunting",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "46deadd446db",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/46deadd446db.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/46deadd446db.jpg",
+    "title": "Sadie Dripping Chin",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "954c2314c8e9",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/954c2314c8e9.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/954c2314c8e9.jpg",
+    "title": "Sadie Ear Flip Shake",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "shake"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "8d7ee46bc148",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/8d7ee46bc148.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/8d7ee46bc148.jpg",
+    "title": "Sadie Ears At Attention",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "e2d8ed2c79f2",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/e2d8ed2c79f2.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/e2d8ed2c79f2.jpg",
+    "title": "Sadie Ears Back Splash",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "22139f812389",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/22139f812389.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/22139f812389.jpg",
+    "title": "Sadie Ears Up Sprint",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "d83b803f9284",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/d83b803f9284.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/d83b803f9284.jpg",
+    "title": "Sadie Flying Ears",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "afd659ea5c9e",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/afd659ea5c9e.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/afd659ea5c9e.jpg",
+    "title": "Sadie Full Tilt",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "8ec619dfcb41",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/8ec619dfcb41.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/8ec619dfcb41.jpg",
+    "title": "Sadie Glistening Stride",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "df48381652bb",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/df48381652bb.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/df48381652bb.jpg",
+    "title": "Sadie Happy Amble",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "walk"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "6b4905fe986d",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/6b4905fe986d.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/6b4905fe986d.jpg",
+    "title": "Sadie Happy Bound",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "ddc3cf48f046",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/ddc3cf48f046.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/ddc3cf48f046.jpg",
+    "title": "Sadie Heel At Speed",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "8a10037c1576",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/8a10037c1576.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/8a10037c1576.jpg",
+    "title": "Sadie In Your Face",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "56e5d95f8cb3",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/56e5d95f8cb3.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/56e5d95f8cb3.jpg",
+    "title": "Sadie Joyful Gallop",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "1a557cbe95df",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/1a557cbe95df.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/1a557cbe95df.jpg",
+    "title": "Sadie Mid Shake",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "shake"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "c5c1a9574dee",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/c5c1a9574dee.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/c5c1a9574dee.jpg",
+    "title": "Sadie Running Alongside",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "5a14d7ecbd9e",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/5a14d7ecbd9e.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/5a14d7ecbd9e.jpg",
+    "title": "Sadie Sandy Saunter",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "walk"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "527bd7daa5e2",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/527bd7daa5e2.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/527bd7daa5e2.jpg",
+    "title": "Sadie Seaside Profile",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "29ec3e97fcd8",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/29ec3e97fcd8.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/29ec3e97fcd8.jpg",
+    "title": "Sadie Shake And Glance",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "shake"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "a2de84ef9274",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a2de84ef9274.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a2de84ef9274.jpg",
+    "title": "Sadie Shake Off",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "shake"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "a27c58edfc66",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a27c58edfc66.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a27c58edfc66.jpg",
+    "title": "Sadie Shallows Prowl",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "319815b786de",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/319815b786de.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/319815b786de.jpg",
+    "title": "Sadie Shoreline Stroll",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "walk"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "726668e7e051",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/726668e7e051.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/726668e7e051.jpg",
+    "title": "Sadie Sky Gazing Gallop",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "7e0cecdc3761",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/7e0cecdc3761.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/7e0cecdc3761.jpg",
+    "title": "Sadie Spray And Grin",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf",
+      "splash"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "db40ee7122f4",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/db40ee7122f4.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/db40ee7122f4.jpg",
+    "title": "Sadie Sunlit Smile",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "b5b13ee61faf",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/b5b13ee61faf.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/b5b13ee61faf.jpg",
+    "title": "Sadie Surf Lick",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "d024d5bb09df",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/d024d5bb09df.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/d024d5bb09df.jpg",
+    "title": "Sadie Surfline Gallop",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "30e2efb9c56a",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/30e2efb9c56a.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/30e2efb9c56a.jpg",
+    "title": "Sadie Tail High Charge",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "845714301814",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/845714301814.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/845714301814.jpg",
+    "title": "Sadie Tail Up Wade",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "a75e0c116855",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a75e0c116855.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a75e0c116855.jpg",
+    "title": "Sadie Tide Pool Leap",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "leap"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "e68c010fab40",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/e68c010fab40.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/e68c010fab40.jpg",
+    "title": "Sadie Tide Pool Pause",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "64c1e1ad8a33",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/64c1e1ad8a33.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/64c1e1ad8a33.jpg",
+    "title": "Sadie Tide Pool Plunge",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "splash"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "519c058bcfd2",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/519c058bcfd2.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/519c058bcfd2.jpg",
+    "title": "Sadie Tide Pool Pounce",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "tide-pool",
+      "splash"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "71a425d13ec5",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/71a425d13ec5.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/71a425d13ec5.jpg",
+    "title": "Sadie Tongue Out Hello",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "1f031a9ede80",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/1f031a9ede80.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/1f031a9ede80.jpg",
+    "title": "Sadie Tongue Out Trot",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "689bf556dcc8",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/689bf556dcc8.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/689bf556dcc8.jpg",
+    "title": "Sadie Waiting For The Throw",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "surf"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "f49ec7798f96",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/f49ec7798f96.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/f49ec7798f96.jpg",
+    "title": "Sadie Walking Ahead",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "walk"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "a9ac8826f749",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a9ac8826f749.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a9ac8826f749.jpg",
+    "title": "Sadie Wet Sand Dash",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "running"
+    ],
+    "w": 2048,
+    "h": 1365
+  },
+  {
+    "id": "109735171897",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/109735171897.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/109735171897.jpg",
+    "title": "Sadie Windblown Grin",
+    "species": "",
+    "location": "",
+    "date": "2026-10-25",
+    "tags": [
+      "sadie",
+      "beach",
+      "portrait"
     ],
     "w": 2048,
     "h": 1365
