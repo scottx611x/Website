@@ -1065,6 +1065,46 @@ class CurateOverridePayloadTestCase(GenericTestBase):
         self.assertEqual(fields["capture_date"], "2026-04-02")
 
 
+class PageSpeedTestCase(GenericTestBase):
+    """Curation reads are trusted for a short window, and prefetched on a cold start."""
+
+    def tearDown(self):
+        birds._CLIENTS.clear()
+        birds._curation_cache.clear()
+        birds.memo_clear()
+
+    def _s3(self):
+        s3 = mock.Mock()
+        s3.get_object.return_value = {"ETag": '"e1"', "Body": mock.Mock(read=lambda: b'["a"]')}
+        return s3
+
+    def test_curation_read_skips_s3_inside_the_window(self):
+        s3 = self._s3()
+        with mock.patch("boto3.client", return_value=s3), \
+             mock.patch.dict("os.environ", {"BIRDS_USE_S3": "1"}):
+            for _ in range(5):
+                self.assertEqual(birds._load_curation(birds.FACTS_FILE, list), ["a"])
+            self.assertEqual(s3.get_object.call_count, 1)
+            # A save anywhere on this instance (memo_clear) makes the next read check again.
+            birds.memo_clear()
+            birds._load_curation(birds.FACTS_FILE, list)
+            self.assertEqual(s3.get_object.call_count, 2)
+            # And so does the window running out.
+            birds._curation_cache[birds.FACTS_FILE]["at"] -= birds._CURATION_TTL + 1
+            birds._load_curation(birds.FACTS_FILE, list)
+            self.assertEqual(s3.get_object.call_count, 3)
+
+    def test_prefetch_warms_every_curation_file(self):
+        s3 = self._s3()
+        with mock.patch("boto3.client", return_value=s3), \
+             mock.patch.dict("os.environ", {"BIRDS_USE_S3": "1"}):
+            birds.prefetch()
+            n = s3.get_object.call_count
+            birds._load_curation(birds.PHOTOS_FILE, list)
+            birds._load_curation(birds.TAGLINES_FILE, list)
+            self.assertEqual(s3.get_object.call_count, n)
+        self.assertEqual(set(birds._curation_cache), set(birds._CURATION_S3))
+
 class DetailSpeedTestCase(GenericTestBase):
     """The bird detail view: cheap to build, cacheable, originals stay private."""
 

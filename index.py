@@ -21,6 +21,12 @@ app = Flask(__name__)
 app.debug = False
 Compress(app)  # gzip/brotli responses — the gallery page is ~3 MB of HTML otherwise
 
+# A cold Lambda's first page used to read 13 S3 objects one after another;
+# fetch them together while the instance starts (birds.prefetch).
+if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+    birds.prefetch()
+
+
 # The one canonical origin. Every page's <link rel="canonical">, og:url,
 # sitemap, and structured data are built from this (never request.host) so the
 # www/apex split can't create duplicate-content variants in search.

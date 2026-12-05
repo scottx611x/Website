@@ -2251,7 +2251,54 @@ _CURATION_S3 = {
     FACTS_FILE: "{}/facts.json".format(S3_PREFIX),
     PHOTOS_FILE: "{}/photos.json".format(S3_PREFIX),
 }
-_curation_cache = {}  # path -> {"etag":..., "raw": bytes}
+_curation_cache = {}  # path -> {"etag":..., "raw": bytes, "at": checked, "epoch": _GEN epoch}
+
+# How long a curation read is trusted before S3 is asked again. Every page
+# reads 2-4 of these files, and even a conditional GET that comes back 304 is a
+# serial S3 round trip: 4 on the home page was ~150 ms of every request. Same
+# staleness budget as gallery_generation (_GEN_CHECK): a save on this instance
+# bumps the epoch and is fresh at once, and curate-mode requests on other
+# instances see the stamp move (curation_fresh -> memo_clear) on their next hit.
+_CURATION_TTL = 30.0
+
+
+def _curation_trusted(cached):
+    return (cached and cached.get("epoch") == _GEN["epoch"]
+            and _time.time() - cached.get("at", 0.0) < _CURATION_TTL)
+
+
+def _curation_checked(cached):
+    cached["at"] = _time.time()
+    cached["epoch"] = _GEN["epoch"]
+
+
+def prefetch():
+    """Cold-start warm-up: fetch the curation files, the gallery manifest and
+    the generation ETags all at once instead of one by one.
+
+    A fresh Lambda's first page read 13 small S3 objects in series, ~1 s of
+    round trips before any rendering. In parallel they cost about as much as
+    the slowest one. Each loader fills its own cache, so the first request
+    then finds everything warm. Errors are swallowed: every loader already
+    falls back on its own when the request itself asks."""
+    if not os.environ.get("BIRDS_USE_S3"):
+        return
+    from concurrent.futures import ThreadPoolExecutor
+
+    _s3()  # build the shared client once, before the threads use it
+    jobs = [(lambda p=p: _load_curation(p, None)) for p in _CURATION_S3]
+    jobs += [_load_manifest_from_s3, gallery_generation]
+
+    def run(job):
+        try:
+            job()
+        except Exception:  # noqa: BLE001 - the request will retry it
+            pass
+
+    # botocore keeps 10 pooled connections per client; more threads would
+    # just open and discard extra ones.
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        list(ex.map(run, jobs))
 
 
 def _read_repo_curation(path, default):
@@ -2270,6 +2317,8 @@ def _load_curation(path, default):
         return _read_repo_curation(path, default)
     key = _CURATION_S3[path]
     cached = _curation_cache.get(path)
+    if _curation_trusted(cached):
+        return json.loads(cached["raw"])
     try:
         import boto3
         from botocore.exceptions import ClientError
@@ -2283,6 +2332,7 @@ def _load_curation(path, default):
             code = exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
             err = exc.response.get("Error", {}).get("Code")
             if code == 304 and cached:
+                _curation_checked(cached)
                 return json.loads(cached["raw"])
             if err in ("NoSuchKey", "404"):  # not seeded on S3 yet -> repo copy
                 return _read_repo_curation(path, default)
@@ -2290,6 +2340,7 @@ def _load_curation(path, default):
         raw = obj["Body"].read()
         json.loads(raw)  # validate before caching
         _curation_cache[path] = {"etag": obj.get("ETag"), "raw": raw}
+        _curation_checked(_curation_cache[path])
         return json.loads(raw)
     except Exception:  # noqa: BLE001 - S3 hiccup: last-known cache, else repo copy
         if cached:
