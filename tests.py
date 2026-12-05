@@ -1066,7 +1066,7 @@ class CurateOverridePayloadTestCase(GenericTestBase):
 
 
 class PageSpeedTestCase(GenericTestBase):
-    """Curation reads are trusted for a short window, and prefetched on a cold start."""
+    """Curation reads are trusted for a short window; media can go through the CDN."""
 
     def tearDown(self):
         birds._CLIENTS.clear()
@@ -1104,6 +1104,32 @@ class PageSpeedTestCase(GenericTestBase):
             birds._load_curation(birds.TAGLINES_FILE, list)
             self.assertEqual(s3.get_object.call_count, n)
         self.assertEqual(set(birds._curation_cache), set(birds._CURATION_S3))
+
+    def test_cdn_rewrite_only_touches_public_media(self):
+        s3 = "https://%s.s3.amazonaws.com" % birds.S3_BUCKET
+        p = birds.S3_PREFIX
+        page = ('<link rel="preconnect" href="%(s)s">'
+                '<img src="%(s)s/%(p)s/thumbs/1-0.jpg"><a href="%(s)s/wildlife/images/w.jpg">'
+                '<audio src="%(s)s/%(p)s/sounds/clips/x.opus">'
+                '<a href="%(s)s/%(p)s/originals/1-0.jpg?X-Amz-Signature=z">'
+                '<a href="%(s)s/%(p)s/shares/s.json">') % {"s": s3, "p": p}
+        out = birds.cdn_rewrite(page, cdn="d1.cloudfront.net")
+        self.assertIn('href="https://d1.cloudfront.net"', out)
+        self.assertIn("https://d1.cloudfront.net/%s/thumbs/1-0.jpg" % p, out)
+        self.assertIn("https://d1.cloudfront.net/wildlife/images/w.jpg", out)
+        self.assertIn("https://d1.cloudfront.net/%s/sounds/clips/x.opus" % p, out)
+        # presigned originals and private keys keep the S3 host
+        self.assertIn("%s/%s/originals/1-0.jpg?X-Amz-Signature=z" % (s3, p), out)
+        self.assertIn("%s/%s/shares/s.json" % (s3, p), out)
+        self.assertEqual(birds.cdn_rewrite(page, cdn=""), page)
+
+    def test_pages_use_the_cdn_when_configured(self):
+        with mock.patch.object(birds, "MEDIA_CDN", "d1.cloudfront.net"):
+            r = self.test_client.get("/birds?seed=1")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b"https://d1.cloudfront.net/", r.data)
+        self.assertNotIn(b"s3.amazonaws.com/%s/thumbs/" % birds.S3_PREFIX.encode(), r.data)
+
 
 class DetailSpeedTestCase(GenericTestBase):
     """The bird detail view: cheap to build, cacheable, originals stay private."""

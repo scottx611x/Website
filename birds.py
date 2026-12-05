@@ -2301,6 +2301,32 @@ def prefetch():
         list(ex.map(run, jobs))
 
 
+# --- Media CDN ---------------------------------------------------------------
+# The gallery's thumbnails, images, videos and sound clips are public objects
+# in the bucket, and their URLs are stored as direct S3 links. s3.amazonaws.com
+# only speaks HTTP/1.1, so a page of 80-100 thumbnails queued six at a time.
+# With MEDIA_CDN set (the CloudFront domain from ~/infra/website, cdn.tf),
+# responses are rewritten to fetch those prefixes through it instead: HTTP/2,
+# edge-cached. Only the bucket policy's public prefixes are rewritten, so
+# presigned originals and everything private keep their S3 URLs. Unset, it
+# does nothing, and the direct S3 URLs keep working either way.
+MEDIA_CDN = os.environ.get("MEDIA_CDN", "").strip().strip("/")
+_S3_PUBLIC = "https://{}.s3.amazonaws.com".format(S3_BUCKET)
+_MEDIA_RE = re.compile(re.escape(_S3_PUBLIC) + r"(?=/(?:{p}/(?:images|thumbs|videos|sounds/clips)|wildlife/(?:images|thumbs))/)"
+                       .format(p=re.escape(S3_PREFIX)))
+
+
+def cdn_rewrite(text, cdn=None):
+    """Point the public media URLs in a page or JSON body at the CDN."""
+    cdn = MEDIA_CDN if cdn is None else cdn
+    if not cdn or _S3_PUBLIC not in text:
+        return text
+    base = "https://" + cdn
+    text = _MEDIA_RE.sub(base, text)
+    # the <link rel="preconnect"> to the bucket host
+    return text.replace('href="{}"'.format(_S3_PUBLIC), 'href="{}"'.format(base))
+
+
 def _read_repo_curation(path, default):
     try:
         with open(path) as fh:

@@ -40,7 +40,8 @@
         "domain": "www.scott-ouellette.com",
         "environment_variables": {
             "BIRDS_USE_S3": "1",
-            "BIRDS_S3_BUCKET": "birds-scott-ouellette"
+            "BIRDS_S3_BUCKET": "birds-scott-ouellette",
+            "MEDIA_CDN": "d3jl5os20w4gop.cloudfront.net"
         },
         "extra_permissions": [
             {

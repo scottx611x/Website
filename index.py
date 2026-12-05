@@ -27,6 +27,20 @@ if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
     birds.prefetch()
 
 
+@app.after_request
+def _media_cdn(resp):
+    """Serve gallery media through the CDN when MEDIA_CDN is set (birds.cdn_rewrite).
+    Registered after Compress, so it runs before compression. The Kindle's
+    endpoints keep the direct S3 links."""
+    if (birds.MEDIA_CDN and resp.status_code == 200 and not resp.direct_passthrough
+            and not resp.is_streamed and resp.mimetype in ("text/html", "application/json")
+            and not request.path.startswith("/birds/kindle")):
+        body = resp.get_data(as_text=True)
+        new = birds.cdn_rewrite(body)
+        if new != body:
+            resp.set_data(new)
+    return resp
+
 # The one canonical origin. Every page's <link rel="canonical">, og:url,
 # sitemap, and structured data are built from this (never request.host) so the
 # www/apex split can't create duplicate-content variants in search.
