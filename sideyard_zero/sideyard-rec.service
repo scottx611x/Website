@@ -1,0 +1,14 @@
+[Unit]
+Description=Side Yard mic -> local 30s segments (store-and-forward)
+After=sound.target
+StartLimitIntervalSec=0
+[Service]
+ExecStart=/usr/bin/ffmpeg -nostdin -hide_banner -loglevel warning \
+  -f alsa -channels 1 -sample_rate 48000 -i plughw:CARD=Audio,DEV=0 \
+  -c:a flac -compression_level 0 -f segment -segment_time 30 -reset_timestamps 1 -strftime 1 \
+  /var/spool/sideyard/seg_%%Y%%m%%dT%%H%%M%%S.flac
+Restart=always
+RestartSec=3
+User=scott
+[Install]
+WantedBy=multi-user.target

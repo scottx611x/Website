@@ -7,11 +7,11 @@
 SPOOL=/var/spool/sideyard
 mkdir -p "$SPOOL/ready"
 # cap backlog so a long outage can't fill the SD: keep the newest ~4 days
-# (11520 x 30 s, ~3 GB of the card's 25 GB free). It was ~8 h, and the
+# (11520 x 30 s; FLAC since 2026-12-06 is ~1.6 MB each, ~18 GB of the card's 25 GB free). It was ~8 h, and the
 # Nov 24-27 2026 outage lost everything older than that.
-ls -1t "$SPOOL/ready"/seg_*.aac 2>/dev/null | tail -n +11521 | xargs -r rm -f
+ls -1t "$SPOOL/ready"/seg_* 2>/dev/null | tail -n +11521 | xargs -r rm -f
 # move only COMPLETED segments (never the in-progress one)
-find "$SPOOL" -maxdepth 1 -name 'seg_*.aac' -mmin +0.6 -exec mv -t "$SPOOL/ready" {} + 2>/dev/null
+find "$SPOOL" -maxdepth 1 \( -name 'seg_*.aac' -o -name 'seg_*.flac' \) -mmin +0.6 -exec mv -t "$SPOOL/ready" {} + 2>/dev/null
 # ship oldest first, resumable; longer timeout tolerates a slow blip
 # birdpi.local needs mDNS, which sometimes fails to resolve; birdpi's eth0 is
 # pinned to 10.0.0.207, so fall back to the address rather than skip a ship.

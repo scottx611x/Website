@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Side Yard store-and-forward INGEST (runs on the brain, in the birdnetlib venv).
 
-The Zero records the mic to 30s AAC segments and rsyncs them here whenever its
+The Zero records the mic to 30s FLAC segments (AAC until 2026-12-06: encoding
+192k AAC ate ~90% of the Zero's CPU and it dropped over half the audio) and rsyncs them here whenever its
 flaky WiFi is up. This ingests each uploaded segment: run BirdNET on it, and for
 every detection cut a clip + render the site-palette spectrogram, upload both to
 S3, and append the detection (stamped with when it was actually RECORDED, from
@@ -73,7 +74,7 @@ def render_spectrogram(wav_path, out_path, height=480, width=1200, max_hz=11000)
 
 
 def seg_start(path):
-    """Recording start time from seg_YYYYMMDDTHHMMSS.aac (local wall clock)."""
+    """Recording start time from seg_YYYYMMDDTHHMMSS.{flac,aac} (local wall clock)."""
     m = re.search(r"seg_(\d{8})T(\d{6})", os.path.basename(path))
     if not m:
         return None
@@ -93,7 +94,7 @@ def main():
     os.makedirs(os.path.dirname(OUT_JSONL), exist_ok=True)
     analyzer = Analyzer()
     s3 = boto3.client("s3")
-    segs = sorted(glob.glob(os.path.join(INCOMING, "seg_*.aac")))
+    segs = sorted(glob.glob(os.path.join(INCOMING, "seg_*.aac")) + glob.glob(os.path.join(INCOMING, "seg_*.flac")))
     if not segs:
         return
     new_rows = []
@@ -102,8 +103,18 @@ def main():
         if not start:
             os.rename(seg, os.path.join(DONE, os.path.basename(seg)))
             continue
+        # The Zero's segment muxer can't seek back to finish each FLAC header (no
+        # total-sample count), which libsndfile/librosa reject. ffmpeg reads them
+        # fine, so analyze a decoded WAV copy.
+        src = seg
+        if seg.endswith(".flac"):
+            src = "/tmp/sy_analyze.wav"
+            if not run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", seg, src]):
+                print("decode failed %s" % seg, file=sys.stderr)
+                os.rename(seg, os.path.join(DONE, os.path.basename(seg)))
+                continue
         try:
-            rec = Recording(analyzer, seg, lat=LAT, lon=LON, date=start.date(),
+            rec = Recording(analyzer, src, lat=LAT, lon=LON, date=start.date(),
                             min_conf=min(MIN_CONF, min(SPECIES_MIN.values(), default=MIN_CONF)))
             rec.analyze()
         except Exception as e:  # a corrupt/partial segment shouldn't stall the queue
@@ -177,7 +188,7 @@ def main():
         except OSError:
             pass
     # keep the "done" dir bounded (segments already analyzed + uploaded)
-    old = sorted(glob.glob(os.path.join(DONE, "seg_*.aac")))[:-200]
+    old = sorted(glob.glob(os.path.join(DONE, "seg_*.aac")) + glob.glob(os.path.join(DONE, "seg_*.flac")))[:-200]
     for f in old:
         try:
             os.remove(f)
