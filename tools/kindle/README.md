@@ -74,6 +74,65 @@ A key-only SSH server (KOReader's dropbear) stays up whenever the Kindle is
 awake, without KOReader being open, so all of this can be updated from the
 Mac.
 
+## How we got here
+
+This started with a drained Kindle from a drawer, on 2026-11-24, and grew a
+piece at a time over about two weeks, built with Claude Code.
+
+**The jailbreak.** It's a Paperwhite 3 (7th gen) on firmware 5.16.2.1.1.
+That's the last firmware Amazon shipped for this model, which turned out to
+be lucky. [WinterBreak](https://github.com/KindleModding/WinterBreak) works
+on anything below 5.18.1, and since no newer firmware is coming, no update
+can undo it. The steps, following [kindlemodding.org](https://kindlemodding.org):
+
+1. Charge it, check the model and firmware under **Device Info**, and keep
+   it in airplane mode until it's jailbroken.
+2. Extract WinterBreak on the Mac and copy it to the Kindle's root. That
+   includes the hidden `.active_content_sandbox` folder, which Finder
+   hides.
+3. Open the Kindle Store. Instead of the store, the "Mesquito" screen loads.
+   Tap **WinterBreak**, wait through "Jailbreaking - Please Wait...", and the
+   interface restarts. A new `libkh` folder is the sign WinterBreak's hotfix
+   took.
+4. Install **KUAL** (the launcher, PEKI build), **MRPI** (the package
+   installer) and **KOReader** (the `kindlepw2` build for this firmware).
+
+Amazon's reader, the store and syncing all still work. The jailbreak adds
+apps next to Amazon's software; it doesn't replace it.
+
+**The first bird.** The first version was one picture: the site rendered
+my newest starred photo (Common Kestrels in Mallorca) for this panel, and a
+small KOReader plugin used it as the sleep screen. Then 10 birds, then 60,
+then every starred bird.
+
+**Amazon's own sleep screen.** KOReader's sleep screen only shows while
+KOReader is open. NiLuJe's ScreenSavers hack (which needs firmware older
+than 5.16.3, so this one qualifies) gives Amazon's reader a folder of
+custom images, installed through MRPI with Display Cover turned off.
+
+**Making it run without anyone opening anything.** The plugin only synced
+while KOReader was open, so the sync moved to a cron job behind a KUAL
+toggle. Then came the wake-alarm loop that changes the bird while asleep,
+Bird mode, an always-on SSH server so nothing needs a USB cable any more,
+and moving the clock from Atlantic to Eastern time.
+
+**Bugs worth knowing about.**
+- The ScreenSavers hack renames its images (`bg_ss00`, `bg_ss01`, ...)
+  every time it shuffles them. The sync first matched files by name, which
+  would have added a second copy of every bird after each restart. It now
+  matches by content (md5).
+- The asleep loop kept alternating between the same two birds. BusyBox
+  `awk` truncates a large `srand` seed, so every wake got the same random
+  sequence. It now seeds from `/dev/urandom`.
+- Spotlight indexing the Kindle's drive kept blocking the Mac's eject.
+  Another reason to install over SSH.
+
+**The paper.** A test issue on Nov 25 became a daily automated paper on
+Nov 28, built on the Mac. On Dec 1 it moved to the evening for reading in
+bed, gained the highlights round trip, and moved to the home server. On
+Dec 4 it became a Kubernetes CronJob and gained one-off books. On Dec 5
+finished issues started cleaning themselves up.
+
 ## Layout
 
 | Path | What it is |
@@ -92,7 +151,8 @@ at `/birds/kindle.json` (the pool) and `/birds/kindle.png?frame=<key>`.
 
 ## Setup
 
-Needs a jailbroken Kindle with KUAL, KOReader and the ScreenSavers hack.
+Needs a jailbroken Kindle with KUAL, KOReader and the ScreenSavers hack
+(see [How we got here](#how-we-got-here)).
 
 1. Copy `birdscreen-kual/` to `/mnt/us/extensions/birdscreen/` and
    `birdscreen.koplugin/` to `/mnt/us/koreader/plugins/`.
