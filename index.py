@@ -965,6 +965,8 @@ def _field_tiles(shots):
             dm = dims[i] if (i < len(dims) and dims[i]) else None
             t = {
                 "src": birds.thumb_url(imgs[i]),
+                # 480 px WebP for small tiles (birds.small_url); None until made
+                "ss": birds.small_url(imgs[i]),
                 "vsrc": (vlist[i] if (i < len(vlist) and vlist[i]) else None),
                 "w": (dm[0] if dm else 0), "h": (dm[1] if dm else 0),
                 "name": nm, "fam": fam, "slug": birds._species_slug(nm),
@@ -1039,6 +1041,7 @@ def _photo_field_tiles(photos):
         name = _photo_subject_name(p) or "Photo"
         tiles.append({
             "src": p.get("thumb") or p.get("image"), "vsrc": None,
+            "ss": birds.photo_small_url(p.get("thumb")),   # as the birds' field
             "w": p.get("w") or 0, "h": p.get("h") or 0,
             "name": name, "fam": (p.get("tags") or [""])[0], "slug": key,
             "vid": 0, "away": 0, "where": p.get("location") or "",

@@ -1315,6 +1315,87 @@ class DetailSpeedTestCase(GenericTestBase):
         self.assertEqual((made, missing), (1, 1))
         self.assertEqual(s3.put_object.call_args.kwargs["Key"], pre + "/thumbs/micro/b-0.jpg")
 
+    def test_small_copy_is_480_webp_and_never_upscaled(self):
+        from io import BytesIO
+        from PIL import Image
+        for size, want in (((640, 427), (480, 320)), ((300, 200), (300, 200))):
+            buf = BytesIO(); Image.new("RGB", size, (90, 120, 60)).save(buf, "JPEG")
+            im = Image.open(BytesIO(birds._make_small(buf.getvalue())))
+            self.assertEqual((im.format, im.size), ("WEBP", want))
+
+    def test_small_url_only_for_made_copies(self):
+        url = "https://b.s3.amazonaws.com/%s/images/p1-0.jpg" % birds.S3_PREFIX
+        with mock.patch.object(birds, "_SMALLS", {"p1-0"}), \
+             mock.patch.object(birds, "_SMALLS_AT", 9e18):
+            self.assertEqual(birds.small_url(url),
+                             "https://b.s3.amazonaws.com/%s/thumbs/s/p1-0.webp" % birds.S3_PREFIX)
+            self.assertIsNone(birds.small_url(url.replace("p1-0", "p1-1")))
+            self.assertIsNone(birds.small_url("https://scontent.example/ig.jpg"))
+
+    def test_fill_missing_smalls_makes_only_the_gaps(self):
+        from io import BytesIO
+        from PIL import Image
+        buf = BytesIO(); Image.new("RGB", (640, 427)).save(buf, "JPEG")
+        pre = birds.S3_PREFIX
+        listing = {pre + "/thumbs/": ["a-0.jpg", "b-0.jpg", "micro/a-0.jpg", "s/a-0.webp"],
+                   pre + "/thumbs/s/": ["a-0.webp"]}
+        s3 = mock.Mock()
+        s3.get_paginator.return_value.paginate.side_effect = lambda Bucket, Prefix: [
+            {"Contents": [{"Key": Prefix + n} for n in listing[Prefix]]}]
+        s3.get_object.return_value = {"Body": BytesIO(buf.getvalue())}
+        made, missing = birds.fill_missing_smalls(s3)
+        self.assertEqual((made, missing), (1, 1))
+        put = s3.put_object.call_args.kwargs
+        self.assertEqual((put["Key"], put["ContentType"]), (pre + "/thumbs/s/b-0.webp", "image/webp"))
+        # the dry run lists but writes nothing
+        s3.put_object.reset_mock()
+        self.assertEqual(birds.fill_missing_smalls(s3, limit=0), (0, 1))
+        s3.put_object.assert_not_called()
+
+    def test_field_tiles_carry_the_small_copy(self):
+        shot = {"id": "p1", "images": ["https://b.s3.amazonaws.com/%s/images/p1-0.jpg" % birds.S3_PREFIX],
+                "species": "Blue Jay"}
+        with mock.patch.object(birds, "small_url", return_value="https://b/s.webp"):
+            tiles = index._field_tiles([shot])[0]
+        self.assertEqual(tiles[0]["ss"], "https://b/s.webp")
+        self.assertTrue(tiles[0]["src"].endswith("/thumbs/p1-0.jpg"))
+
+    def test_photo_small_url_from_the_wildlife_thumb(self):
+        thumb = "https://b.s3.amazonaws.com/wildlife/thumbs/w1.jpg"
+        with mock.patch.object(birds, "_PHOTO_SMALLS", {"w1"}), \
+             mock.patch.object(birds, "_PHOTO_SMALLS_AT", 9e18):
+            self.assertEqual(birds.photo_small_url(thumb),
+                             "https://b.s3.amazonaws.com/wildlife/thumbs/s/w1.webp")
+            self.assertIsNone(birds.photo_small_url(thumb.replace("w1", "w2")))
+            self.assertIsNone(birds.photo_small_url(None))
+            # a birds thumb, or the off switch, gets nothing
+            self.assertIsNone(birds.photo_small_url(
+                "https://b.s3.amazonaws.com/%s/thumbs/w1.jpg" % birds.S3_PREFIX))
+            with mock.patch.object(birds, "PHOTO_SMALLS", False):
+                self.assertIsNone(birds.photo_small_url(thumb))
+
+    def test_fill_missing_smalls_for_photography(self):
+        from io import BytesIO
+        from PIL import Image
+        buf = BytesIO(); Image.new("RGB", (640, 427)).save(buf, "JPEG")
+        listing = {"wildlife/thumbs/": ["w1.jpg", "w2.jpg", "s/w1.webp"],
+                   "wildlife/thumbs/s/": ["w1.webp"]}
+        s3 = mock.Mock()
+        s3.get_paginator.return_value.paginate.side_effect = lambda Bucket, Prefix: [
+            {"Contents": [{"Key": Prefix + n} for n in listing[Prefix]]}]
+        s3.get_object.return_value = {"Body": BytesIO(buf.getvalue())}
+        self.assertEqual(birds.fill_missing_smalls(s3, prefix="wildlife"), (1, 1))
+        self.assertEqual(s3.get_object.call_args.kwargs["Key"], "wildlife/thumbs/w2.jpg")
+        self.assertEqual(s3.put_object.call_args.kwargs["Key"], "wildlife/thumbs/s/w2.webp")
+
+    def test_photo_field_tiles_carry_the_small_copy(self):
+        p = {"id": "w1", "thumb": "https://b.s3.amazonaws.com/wildlife/thumbs/w1.jpg",
+             "image": "https://b.s3.amazonaws.com/wildlife/images/w1.jpg", "title": "Fox"}
+        with mock.patch.object(birds, "photo_small_url", return_value="https://b/w.webp") as f:
+            tiles = index._photo_field_tiles([p])[0]
+        f.assert_called_with(p["thumb"])
+        self.assertEqual((tiles[0]["ss"], tiles[0]["src"]), ("https://b/w.webp", p["thumb"]))
+
     def test_curate_save_refreshes_the_gallery_memo(self):
         calls = []
         build = lambda: calls.append(1) or len(calls)

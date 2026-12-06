@@ -138,6 +138,15 @@ def process(src_dir, manifest=None, write_manifest=True):
                     Body=blob, ContentType="image/jpeg",
                     CacheControl="public, max-age=31536000, immutable",
                 )
+            try:  # the field's 480 px WebP; best-effort, the daily sync fills gaps
+                import birds
+                s3.put_object(
+                    Bucket=BUCKET, Key=birds.small_key(img_id, PREFIX),
+                    Body=birds._make_small(thumb), ContentType="image/webp",
+                    CacheControl="public, max-age=31536000, immutable",
+                )
+            except Exception:  # noqa: BLE001
+                pass
             # The untouched source, cold-stored. The web copy is capped at
             # 2048px, so without this the full-resolution file exists only on
             # whatever drive it was imported from. birds_manual.py gained this

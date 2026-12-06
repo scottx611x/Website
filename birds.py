@@ -2851,6 +2851,15 @@ def scheduled_sync(event=None, context=None):
             print("micros: made %d of %d missing" % (made, missing))
     except Exception:  # noqa: BLE001 - never fail the sync over a thumbnail
         pass
+    try:  # and the field's small grid copies (see fill_missing_smalls)
+        made, missing = fill_missing_smalls(limit=500)
+        if missing:
+            print("smalls: made %d of %d missing" % (made, missing))
+        made, missing = fill_missing_smalls(limit=500, prefix=PHOTO_PREFIX)
+        if missing:
+            print("photo smalls: made %d of %d missing" % (made, missing))
+    except Exception:  # noqa: BLE001
+        pass
     return result
 
 
@@ -3137,6 +3146,7 @@ def _rehost_image(media_id, src_url):
         )
         _ensure_thumb(s3, media_id, resp.content)
         _ensure_micro(s3, media_id, resp.content)
+        _ensure_small(s3, media_id, resp.content)
         return public_url
     except Exception:  # noqa: BLE001 - S3 unavailable: serve Instagram's URL directly
         return src_url
@@ -3373,36 +3383,34 @@ def _ensure_micro(s3, media_id, data=None):
         pass
 
 
-def fill_missing_micros(s3=None, limit=None, workers=8):
-    """Make a micro for every thumb that lacks one; returns (made, missing).
-
-    Uploads make their micro as they go, but that step is best-effort, so the
-    daily sync runs this too: two listings when nothing is missing, and any
-    gap (a failed write, a thumb made some other way) closes within a day."""
+def _fill_from_thumbs(s3, dst_prefix, ext, key_for, make_bytes, content_type, limit, workers,
+                      src=S3_PREFIX):
+    """Make a derived copy for every grid thumb under ``src``/thumbs/ that
+    lacks one; returns (made, missing). Two listings when nothing is missing.
+    Shared by the micro and small tiers, which both derive from the 640 px
+    thumb, and by /photography (src="wildlife"), whose thumbs sit alike."""
     import concurrent.futures
 
-    s3 = s3 or _s3()
-
-    def names(prefix):
+    def names(prefix, suffix):
         out = set()
         for page in s3.get_paginator("list_objects_v2").paginate(Bucket=S3_BUCKET, Prefix=prefix):
             for o in page.get("Contents") or []:
                 rest = o["Key"][len(prefix):]
-                if "/" not in rest and rest.endswith(".jpg"):
-                    out.add(rest)
+                if "/" not in rest and rest.endswith(suffix):
+                    out.add(rest[:-len(suffix)])
         return out
 
-    todo = sorted(names("{}/thumbs/".format(S3_PREFIX)) - names("{}/thumbs/micro/".format(S3_PREFIX)))
+    todo = sorted(names("{}/thumbs/".format(src), ".jpg") - names(dst_prefix, ext))
     missing = len(todo)
     if limit is not None:
         todo = todo[:limit]
 
-    def make(name):
+    def make(media_id):
         try:
             data = s3.get_object(Bucket=S3_BUCKET,
-                                 Key="{}/thumbs/{}".format(S3_PREFIX, name))["Body"].read()
-            s3.put_object(Bucket=S3_BUCKET, Key=micro_key(name[:-4]), Body=_make_micro(data),
-                          ContentType="image/jpeg",
+                                 Key="{}/thumbs/{}.jpg".format(src, media_id))["Body"].read()
+            s3.put_object(Bucket=S3_BUCKET, Key=key_for(media_id), Body=make_bytes(data),
+                          ContentType=content_type,
                           CacheControl="public, max-age=31536000, immutable")
             return 1
         except Exception:  # noqa: BLE001 - retried by the next run
@@ -3410,10 +3418,154 @@ def fill_missing_micros(s3=None, limit=None, workers=8):
 
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         made = sum(ex.map(make, todo))
+    return made, missing
+
+
+def fill_missing_micros(s3=None, limit=None, workers=8):
+    """Make a micro for every thumb that lacks one; returns (made, missing).
+
+    Uploads make their micro as they go, but that step is best-effort, so the
+    daily sync runs this too: two listings when nothing is missing, and any
+    gap (a failed write, a thumb made some other way) closes within a day."""
+    made, missing = _fill_from_thumbs(
+        s3 or _s3(), "{}/thumbs/micro/".format(S3_PREFIX), ".jpg", micro_key,
+        _make_micro, "image/jpeg", limit, workers)
     if made:
         global _MICROS
         _MICROS = None   # relist on next use
     return made, missing
+
+
+# --- Small grid copies ---------------------------------------------------------
+# The field draws tiles 147 CSS px wide on a phone (441 device px at 3x) and
+# 235 px on a desktop (470 at 2x), but every tile loaded the 640 px grid thumb,
+# ~52 KB. A 480 px WebP of it is ~21 KB and still sharp at those sizes. The
+# field picks it per tile from tile width x devicePixelRatio and goes back to
+# the 640 px JPEG when you zoom in, or when a small copy is missing or fails.
+# Lives under thumbs/, so the bucket's public allow-list and the CDN rewrite
+# already cover it.
+# /photography's field gets the same copies under wildlife/thumbs/s/ (also
+# public and CDN-rewritten). PHOTO_SMALLS = False hands it the 640 px JPEGs
+# again; the field's SMALL_ON_WIDE does the same for desktops.
+SMALL_WIDTH = 480
+PHOTO_PREFIX = "wildlife"   # wildlife.py's PREFIX
+PHOTO_SMALLS = True
+
+
+def small_key(media_id, prefix=S3_PREFIX):
+    return "{}/thumbs/s/{}.webp".format(prefix, media_id)
+
+
+def _make_small(data):
+    """WebP bytes of the small grid copy (SMALL_WIDTH wide, never upscaled),
+    from the 640 px thumb or the full image."""
+    from io import BytesIO
+
+    from PIL import Image, ImageOps
+
+    im = ImageOps.exif_transpose(Image.open(BytesIO(data))).convert("RGB")
+    if im.width > SMALL_WIDTH:
+        im = im.resize((SMALL_WIDTH, max(1, round(im.height * SMALL_WIDTH / im.width))),
+                       Image.LANCZOS)
+    out = BytesIO()
+    im.save(out, "WEBP", quality=72, method=6)
+    return out.getvalue()
+
+
+def _ensure_small(s3, media_id, data=None):
+    """Create thumbs/s/{id}.webp if missing. Best-effort, like the micro: the
+    field uses the 640 px thumb wherever there is no small copy."""
+    key = small_key(media_id)
+    try:
+        s3.head_object(Bucket=S3_BUCKET, Key=key)
+        return
+    except Exception:  # noqa: BLE001 - not there yet
+        pass
+    try:
+        if data is None:
+            data = s3.get_object(
+                Bucket=S3_BUCKET, Key="{}/thumbs/{}.jpg".format(S3_PREFIX, media_id)
+            )["Body"].read()
+        s3.put_object(Bucket=S3_BUCKET, Key=key, Body=_make_small(data),
+                      ContentType="image/webp",
+                      CacheControl="public, max-age=31536000, immutable")
+        if _SMALLS is not None:
+            _SMALLS.add(media_id)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def fill_missing_smalls(s3=None, limit=None, workers=8, prefix=S3_PREFIX):
+    """Make a small copy for every thumb under ``prefix`` that lacks one;
+    returns (made, missing). The backfill (tools/backfill_small.py) and the
+    daily sync run it for the birds and for /photography (PHOTO_PREFIX)."""
+    made, missing = _fill_from_thumbs(
+        s3 or _s3(), "{}/thumbs/s/".format(prefix), ".webp",
+        lambda media_id: small_key(media_id, prefix),
+        _make_small, "image/webp", limit, workers, src=prefix)
+    if made:
+        global _SMALLS, _PHOTO_SMALLS
+        if prefix == PHOTO_PREFIX:
+            _PHOTO_SMALLS = None
+        else:
+            _SMALLS = None   # relist on next use
+    return made, missing
+
+
+_SMALLS = None
+_SMALLS_AT = 0.0
+_PHOTO_SMALLS = None
+_PHOTO_SMALLS_AT = 0.0
+
+
+def _list_smalls(prefix):
+    """Media ids that have a small copy under ``prefix``; empty off S3."""
+    found = set()
+    if os.environ.get("BIRDS_USE_S3"):
+        try:
+            key_prefix = "{}/thumbs/s/".format(prefix)
+            pg = _s3().get_paginator("list_objects_v2")
+            for page in pg.paginate(Bucket=S3_BUCKET, Prefix=key_prefix):
+                for o in page.get("Contents") or []:
+                    name = o["Key"][len(key_prefix):]
+                    if "/" not in name and name.endswith(".webp"):
+                        found.add(name[:-5])
+        except Exception:  # noqa: BLE001 - absent prefix is not fatal
+            pass
+    return found
+
+
+def small_url(url):
+    """The small grid copy of a frame, or None while it has not been made.
+    Listed and memoised like micro_url, so no frame costs a request."""
+    global _SMALLS, _SMALLS_AT
+    marker = "/{}/images/".format(S3_PREFIX)
+    if marker not in (url or ""):
+        return None
+    if _SMALLS is None or _time.time() - _SMALLS_AT > _ORIGINALS_TTL:
+        _SMALLS, _SMALLS_AT = _list_smalls(S3_PREFIX), _time.time()
+    media_id = url.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+    if media_id not in _SMALLS:
+        return None
+    return url.split(marker, 1)[0] + "/" + small_key(media_id)
+
+
+def photo_small_url(thumb):
+    """small_url for a /photography photo, from its manifest "thumb" URL
+    (wildlife/thumbs/<id>.jpg). None while unmade or when PHOTO_SMALLS is off."""
+    global _PHOTO_SMALLS, _PHOTO_SMALLS_AT
+    marker = "/{}/thumbs/".format(PHOTO_PREFIX)
+    if not PHOTO_SMALLS or marker not in (thumb or ""):
+        return None
+    base, rest = thumb.split(marker, 1)
+    if "/" in rest or not rest.endswith(".jpg"):
+        return None
+    if _PHOTO_SMALLS is None or _time.time() - _PHOTO_SMALLS_AT > _ORIGINALS_TTL:
+        _PHOTO_SMALLS, _PHOTO_SMALLS_AT = _list_smalls(PHOTO_PREFIX), _time.time()
+    media_id = rest[:-4]
+    if media_id not in _PHOTO_SMALLS:
+        return None
+    return base + "/" + small_key(media_id, PHOTO_PREFIX)
 
 
 _MICROS = None
