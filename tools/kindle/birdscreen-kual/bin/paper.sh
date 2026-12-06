@@ -94,6 +94,27 @@ if fetch "${BASE}books.txt" /tmp/paper-books.txt 2>/dev/null; then
     done < /tmp/paper-books.txt
 fi
 
+# Finished issues: once Amazon's reader marks an issue finished (read state 2,
+# or 100%) and it hasn't been opened for GRACE hours, remove it with its .sdr.
+# Never the newest issue (it would only download again). Highlights survive:
+# they live in My Clippings.txt, which this never touches, and were sent above.
+GRACE=12
+CCDB=${BIRDSCREEN_CCDB:-/var/local/cc.db}
+sqlite3 "file:$CCDB?mode=ro" "select p_location from Entries
+    where p_location like '%/documents/Today %.azw3'
+      and (p_readState = 2 or p_percentFinished >= 99.5)
+      and p_lastAccess < strftime('%s', 'now') - $GRACE * 3600" 2>/dev/null |
+    while read -r loc; do
+        old=${loc##*/}
+        [ "$old" = "$NAME" ] && continue
+        echo "$old" | grep -qE '^Today [0-9]{4}-[0-9]{2}-[0-9]{2}( [a-z]+)?\.azw3$' || continue
+        [ -f "$DOCS/$old" ] || continue
+        if [ -n "$PAPER_DRYRUN" ]; then echo "would remove $old"; continue; fi
+        rm -f "$DOCS/$old"
+        rm -rf "$DOCS/${old%.azw3}.sdr" "$DOCS/${old%.azw3}"_*.sdr
+        log "removed $old (finished)"
+    done
+
 if [ -f "$DOCS/$NAME" ]; then
     [ "$MODE" = manual ] && say "Paper: you already have ${NAME%.azw3}"
     exit 0
