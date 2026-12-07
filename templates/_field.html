@@ -305,6 +305,7 @@ body.field-view .gallery-header.is-stuck{
   .bf-arrow{top:40%}
   .bf-strip{padding:.5rem .8rem .8rem;-webkit-overflow-scrolling:touch}
   .bf-strip img{width:48px;height:48px}
+  .bf-strip{--sth:48px}
   .bf-side{padding:1.1rem 1rem 3.5rem;gap:1.2rem}
   .bf-oclose{top:.5rem;right:.6rem;font-size:1.5rem;width:40px;height:40px}
   .bf-facts{gap:.7rem .6rem}
@@ -334,6 +335,15 @@ body.field-view .gallery-header.is-stuck{
 .bf-strip img.ld{background:none;animation:none}
 .bf-strip img:hover{opacity:.85}
 .bf-strip img.on{opacity:1;transform:translateY(-3px)}
+/* Star / out-of-area marks on strip thumbnails. A zero-width sibling after the
+   <img> (the strip's handlers all read the bare img, and a wrapper would move
+   its offsetLeft) draws them back over the thumb's top-left corner. */
+.bf-strip{--sth:60px}
+.bf-smk{flex:none;width:0;margin-left:-.35rem;position:relative;align-self:flex-start;pointer-events:none}
+.bf-smk .bf-marks{top:3px;left:calc(3px - var(--sth));gap:1px;transition:transform .18s}
+.bf-smk .bf-star svg,.bf-smk .bf-away svg{width:11px;height:11px}
+.bf-strip img.on + .bf-smk .bf-marks{transform:translateY(-3px)}
+.bf-strip img:not(.on) + .bf-smk .bf-marks{opacity:.7}
 
 .bf-side{grid-column:2;grid-row:1 / span 2;background:var(--paper);
   padding:1.5rem 1.4rem 3rem;display:flex;flex-direction:column;gap:1.5rem;
@@ -818,6 +828,16 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
      deer shots are one deer), and every subject's record comes embedded in
      the page, so opening one needs no request. */
   var PHOTO = !!CTX.photo, SUBJ = {};
+  /* Star and out-of-area marks, drawn the same on grid tiles and strip thumbs. */
+  var STAR_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg>';
+  var AWAY_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+  function marksHTML(f) {
+    if (!f.star && !f.away) return "";
+    return '<span class="bf-marks">' +
+      (f.star ? '<span class="bf-star" title="Starred">' + STAR_SVG + '</span>' : '') +
+      (f.away ? '<span class="bf-away" title="Outside North Andover">' + AWAY_SVG + '</span>' : '') +
+      '</span>';
+  }
   if (PHOTO) { try { SUBJ = JSON.parse(document.getElementById("pg-subjects").textContent) || {}; } catch (_) { SUBJ = {}; } }
   // An empty field has nothing to draw. Without a canvas there is still the
   // detail view to run: a species page passes no tiles at all.
@@ -1156,10 +1176,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       // than only once you open one.
       // Both marks ride one row in the top-left corner. Bottom-left put the
       // out-of-area triangle straight through the caption's date line.
-      ((t.star || t.away) ? '<span class="bf-marks">' +
-        (t.star ? '<span class="bf-star" title="Starred"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg></span>' : '') +
-        (t.away ? '<span class="bf-away" title="Outside North Andover"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>' : '') +
-        '</span>' : '') +
+      marksHTML(t) +
       // Shot outside North Andover. Bottom-left, opposite the star, so a frame
       // can carry both marks without them stacking.
       (OVERVIEW ? '<span class="bf-tally">' + (SPECIES_N[SEQ[d.i]] || 1) + '</span>' : '') +
@@ -1914,6 +1931,9 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
      photo waited behind them. The strip uses the 160px micro copy when the
      server says there is one (a 60px square needs no 640px thumb), falling
      back to the thumb if it fails. */
+  function stripMarks(f) {
+    return '<span class="bf-smk" aria-hidden="true">' + marksHTML(f) + '</span>';
+  }
   function stripItem(f, i) {
     var nm = f.name || "";
     var src = f.micro || f.thumb;
@@ -1922,7 +1942,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
            ' alt="' + esc(nm) + '" title="' +
            esc(nm + (f.date ? " · " + f.date : "")) +
            '" fetchpriority="low" decoding="async" onload="this.classList.add(\'ld\')" data-i="' + i + '"' +
-           (f.hid ? ' class="hid"' : '') + (f.star ? ' data-star="1"' : '') + '>';
+           (f.hid ? ' class="hid"' : '') + (f.star ? ' data-star="1"' : '') + '>' + stripMarks(f);
   }
   var thumbIO = null;
   function loadThumb(im) {
@@ -3237,6 +3257,8 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     if (t) {
       t.classList.toggle("hid", !!f.hid);
       t.classList.toggle("starred", !!f.star);
+      var mk = t.nextElementSibling;
+      if (mk && mk.classList.contains("bf-smk")) mk.innerHTML = marksHTML(f);
     }
     paintStar(f);
     paintCardStar(f);
