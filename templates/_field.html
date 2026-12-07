@@ -118,6 +118,9 @@ body.field-view .gallery-header.is-stuck{
   .bf-canvas:not(.drag) .bf-tile:hover{--lift:0;box-shadow:none}
 }
 .bf-tile img,.bf-tile video{width:100%;height:100%;object-fit:cover;display:block}
+/* Tiles are links holding images; the browser's own link/image drag would
+   steal a mouse drag from the pan. */
+.bf-tile,.bf-tile img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 /* Still loading: a slow shimmer says "coming" where a flat box said "broken",
    and the photo fades up instead of popping in. A cached image is marked
    loaded at build time, so panning back over seen tiles never flickers. */
@@ -877,6 +880,29 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
      ratio falls back to 1:1 for the frames whose dimensions we never captured
      — object-fit:cover keeps those tidy; the rest are their true shape. */
   var ratio = new Array(L), pre = new Array(L + 1), TOTAL = 0;
+  /* The share of the frame a tile of height/width `r` shows, on the axis
+     cover-fit crops: [axis, fraction]. */
+  function cropWindow(t, r) {
+    var A = t.w / t.h, B = 1 / r;
+    return A > B ? ["x", B / A] : ["y", A / B];
+  }
+  function cropFits(t, r) {
+    if (!(t.w > 0 && t.h > 0)) return false;
+    var w = cropWindow(t, r), box = w[0] === "x" ? t.f[3] : t.f[4];
+    return w[1] >= Math.min(1, box * 1.25 + 0.04);   // the bird plus a margin
+  }
+  /* object-position that centres the bird in the crop window, clamped so the
+     window never runs off the frame. */
+  function focusPos(t, r) {
+    if (!t.f || !(t.w > 0 && t.h > 0)) return "";
+    var w = cropWindow(t, r), v = w[1];
+    if (v >= 0.999) return "";
+    var c = w[0] === "x" ? t.f[0] : t.f[1];
+    var start = Math.max(0, Math.min(1 - v, c - v / 2));
+    var pct = (start / (1 - v) * 100).toFixed(1) + "%";
+    return w[0] === "x" ? pct + " 50%" : "50% " + pct;
+  }
+
   function rebuild() {
     if (!FIELD) return;
     pre[0] = 0;
@@ -890,6 +916,13 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       if (PHOTO) {
         var h = (SEQ[i] * 2654435761) >>> 0;
         ratio[i] = Math.max(0.5, Math.min(1.9, rr * [0.8, 1, 1, 1.35, 1.75][h % 5]));
+      } else if (t.f && t.f.length >= 5) {
+        /* Birds get the same steady varied crop, but only where the detector
+           found the bird and the crop still holds its whole box; the image is
+           then shifted so the bird sits in the window (focusPos). */
+        var hb = (SEQ[i] * 2654435761) >>> 0;
+        var cand = Math.max(0.5, Math.min(1.9, rr * [0.8, 1, 1, 1.35, 1.75][hb % 5]));
+        if (cropFits(t, cand)) ratio[i] = cand;
       }
       if (OVERVIEW) {
         // sqrt, not linear: 202 frames next to 1 would otherwise make a tower
@@ -1110,6 +1143,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
           'playsinline preload="metadata" aria-label="' + esc(t.name) + '"></video>'
         : '<img ' + (now ? "src" : "data-src") + '="' + s + '"' +
           (s !== t.src ? ' data-full="' + t.src + '"' : '') +
+          (focusPos(t, d.h / COL_W) ? ' style="object-position:' + focusPos(t, d.h / COL_W) + '"' : '') +
           ' alt="' + esc(t.name) + '" decoding="async">') +
       // same meaning and glyph as the gallery's multi-badge: N images in this
       // post. The old code point (U+29E7) is a thermodynamic symbol and read
@@ -1811,6 +1845,8 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     hit = null;
   });
   canvas.addEventListener("pointercancel", function () { down = false; hit = null; canvas.classList.remove("drag"); });
+  // Belt and braces with the CSS: a native drag would cancel the pointer.
+  canvas.addEventListener("dragstart", function (e) { e.preventDefault(); });
   /* #3 Hold the pointer near an edge and the field drifts that way — the
      trackpad-swipe equivalent for a mouse. Stops the moment you leave the
      edge, the modal opens, or you start dragging. */

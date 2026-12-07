@@ -979,6 +979,11 @@ def _field_tiles(shots):
                 # Starred frames wear a mark in the field and can be filtered to.
                 "star": 1 if sh.get("star") else 0,
             }
+            # Where the bird sits ([fx, fy, aspect, box w, box h], fractions of
+            # the frame), so the field can vary a tile's crop and keep the bird.
+            fp = birds.focus_point(imgs[i])
+            if fp:
+                t["f"] = [round(v, 3) for v in fp]
             k = len(tiles)
             tiles.append(t)
             if nm not in by_species:
