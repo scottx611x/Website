@@ -101,8 +101,10 @@ body.field-view .gallery-header.is-stuck{
   transition:transform .42s cubic-bezier(.22,1,.36,1),
              box-shadow .42s cubic-bezier(.22,1,.36,1),
              filter .42s ease;
-  filter:saturate(calc(1 - .26 * var(--age))) brightness(calc(1 - .07 * var(--age)));
-  will-change:transform}
+  filter:saturate(calc(1 - .26 * var(--age))) brightness(calc(1 - .07 * var(--age)))}
+/* No will-change on tiles: the plane is the one layer that moves. A layer per
+   tile (each with its own filter) ran Android Chrome out of graphics memory,
+   and it then skipped drawing some photos: grey boxes with their badges. */
 /* Nearest thing to picking one up. The whole field keeps still; only the tile
    under the pointer comes forward. */
 .bf-canvas:not(.drag) .bf-tile:hover{
@@ -1234,7 +1236,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
           return;
         }
       }
-      if (tl) tl.classList.add("ld");
+      if (tl) { tl.classList.add("ld"); if (ev === "error") tl.classList.add("bad"); }
       if (ev === "load" && e.target.tagName === "IMG") SEEN[e.target.dataset.orig || e.target.getAttribute("src")] = 1;
     }, true);
   });
@@ -1319,6 +1321,21 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       wake(p);
     }
   }
+  /* A tile that used up its retries stays grey while it is on screen. Give
+     those another go now and then, and at once when the phone is back online,
+     so a dropped connection never leaves a hole for good. */
+  function reviveBad() {
+    if (document.hidden) return;
+    plane.querySelectorAll(".bf-tile.bad").forEach(function (a) {
+      var im = a.querySelector("img"), base = im && im.dataset.orig;
+      if (!base) return;
+      a.classList.remove("bad", "ld");
+      im.dataset.retry = 0;
+      im.src = base + (base.indexOf("?") < 0 ? "?" : "&") + "r=" + Date.now();
+    });
+  }
+  setInterval(reviveBad, 12000);
+  window.addEventListener("online", reviveBad);
   function wake(im) { im.src = im.getAttribute("data-src"); im.removeAttribute("data-src"); }
 
   /* A fling's resting place is known the moment it starts: each 60 Hz frame
