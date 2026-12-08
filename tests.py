@@ -112,6 +112,15 @@ class RoutesTestCase(GenericTestBase):
             r = self.test_client.get("/birds/rec/melanerpes_carolinus_87p_20261207T112254Z")
         self.assertEqual(r.status_code, 404)
 
+    def test_family_json_places_have_counts(self):
+        fams = [f for f, _ in birds.species_groups(birds.load_gallery(shuffle=False))]
+        if not fams:
+            self.skipTest("no gallery data")
+        d = self.test_client.get("/birds/family/%s.json" % birds._species_slug(fams[0])).get_json()
+        for q in d["places"]:
+            self.assertIsInstance(q["count"], int)
+            self.assertIn("mapped", q)
+
     def test_photography_renders_photos_and_tags(self):
         photos = [{"id": "a", "image": "u", "thumb": "t", "title": "Red Fox",
                    "species": "Red Fox", "location": "Weir Hill", "date": "2026-06-01",

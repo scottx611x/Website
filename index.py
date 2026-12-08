@@ -1160,10 +1160,21 @@ def birds_family_json(slug):
                               in _starred) else 0,
             })
     frames.sort(key=lambda f: (f.get("date") or ""), reverse=True)
+    # Resolve each frame's place to its geocoded pin, as the species view
+    # does, so the family's list has real counts and the map has points.
+    _idx = birds._place_index(birds.load_locations())
     places = {}
     for f in frames:
-        if f.get("where"):
-            places[f["where"]] = places.get(f["where"], 0) + 1
+        w = (f.get("where") or "").strip()
+        if not w:
+            continue
+        hit = birds._match_place(w, _idx) or {}
+        name = hit.get("name") or w
+        q = places.setdefault(name, {"name": name, "count": 0, "area": hit.get("area"),
+                                     "lat": hit.get("lat"), "lng": hit.get("lng")})
+        q["count"] += 1
+    for q in places.values():
+        q["mapped"] = bool(q["lat"] and q["lng"])
     months = [0] * 12
     for f in frames:
         try:
@@ -1189,8 +1200,7 @@ def birds_family_json(slug):
                     for nm, ct in sorted(
                         collections.Counter(f["name"] for f in frames).items(),
                         key=lambda kv: -kv[1])],
-        "places": [{"name": k, "n": v, "mapped": False}
-                   for k, v in sorted(places.items(), key=lambda kv: -kv[1])],
+        "places": sorted(places.values(), key=lambda q: (-q["count"], q["name"]))[:20],
         "months": months,
         "heard": {},
     })
