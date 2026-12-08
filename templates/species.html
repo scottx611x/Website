@@ -77,7 +77,8 @@
   .sp-recrow.on .sp-rowneedle{opacity:1}
   @media(max-width:520px){ .sp-rowspec{margin-left:.7rem} .sp-rowspec img{height:76px} }
   .sp-rechead .rn{font-family:var(--mono); flex:0 0 auto; display:inline-flex; align-items:center; gap:.3rem; font-size:.62rem; color:var(--muted); white-space:nowrap}
-  .sp-rechead .rn i{font-style:normal}
+  .sp-rechead .rn i{font-style:normal} .sp-rechead .rn .ry{font-weight:inherit}
+  @media(max-width:520px){ .sp-rechead .rn .ry{display:none} }
   .sp-recrow .rc.hi{background:rgba(47, 125, 79,.15); color:var(--accent)}
   .sp-recrow .rc.mid{background:rgba(13, 18, 14,.07); color:var(--ink)}
   .sp-recrow .rc.lo{background:rgba(169,118,31,.16); color:#a9761f}
@@ -324,7 +325,9 @@
   function nodeTag(name) {
     if (!name) return "";
     var i = document.createElement("i"); i.textContent = name;
-    return '<span class="rn">' + (window.NodeUI ? window.NodeUI.dot(name) : "") + i.innerHTML + '</span>';
+    // "Back Yard" -> "Back<span> Yard</span>": phones drop the " Yard" so the time fits
+    var h = i.innerHTML.replace(/ (Yard)$/, '<b class="ry"> $1</b>');
+    return '<span class="rn" title="' + i.innerHTML + ' mic">' + (window.NodeUI ? window.NodeUI.dot(name) : "") + '<i>' + h + '</i></span>';
   }
   (function () {
     var nx = document.getElementById("sp-nodes");
