@@ -1026,6 +1026,16 @@ class ClipInstantTestCase(unittest.TestCase):
         t = sound_index._instant("20261112T113939Z", self._up("2026-11-20T00:00:00+00:00"))
         self.assertEqual(t.isoformat(), "2026-11-12T06:39:39-05:00")
 
+    def test_archive_node_from_clip_naming(self):
+        import sound_index
+        # local wall-clock name, uploaded seconds later -> Back Yard
+        self.assertEqual(sound_index._node("20261112T063941Z", self._up("2026-11-12T11:39:45+00:00")), "Back Yard")
+        # true UTC name -> Side Yard
+        self.assertEqual(sound_index._node("20261112T113939Z", self._up("2026-11-12T11:39:50+00:00")), "Side Yard")
+        # UTC before the Side Yard existed, or no upload time: unknown
+        self.assertEqual(sound_index._node("20260719T113939Z", self._up("2026-07-19T11:39:50+00:00")), "")
+        self.assertEqual(sound_index._node("20261112T113939Z", None), "")
+
 
 class PhotoHideTestCase(unittest.TestCase):
     """Hiding a photo drops it from the public gallery but keeps the entry."""

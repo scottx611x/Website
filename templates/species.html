@@ -76,6 +76,8 @@
   .sp-recrow.on .sp-rowspec{display:block}
   .sp-recrow.on .sp-rowneedle{opacity:1}
   @media(max-width:520px){ .sp-rowspec{margin-left:.7rem} .sp-rowspec img{height:76px} }
+  .sp-rechead .rn{font-family:var(--mono); flex:0 0 auto; display:inline-flex; align-items:center; gap:.3rem; font-size:.62rem; color:var(--muted); white-space:nowrap}
+  .sp-rechead .rn i{font-style:normal}
   .sp-recrow .rc.hi{background:rgba(47, 125, 79,.15); color:var(--accent)}
   .sp-recrow .rc.mid{background:rgba(13, 18, 14,.07); color:var(--ink)}
   .sp-recrow .rc.lo{background:rgba(169,118,31,.16); color:#a9761f}
@@ -216,7 +218,7 @@
                     {% if hc.audio %}<button type="button" class="sp-play" id="sp-play" aria-label="play the recording">&#9654;</button>{% endif %}
                     <div class="sp-ptxt">
                         <b id="sp-plabel">{{ "Clearest" if best_first else "Latest" }} recording</b>
-                        <span id="sp-ptime">{% if hc.when %}{{ hc.when }} &middot; {% endif %}{{ (hc.conf*100)|round|int }}% confident</span>
+                        <span id="sp-ptime">{% if hc.when %}{{ hc.when }} &middot; {% endif %}{{ (hc.conf*100)|round|int }}% confident{% if hc.node %} &middot; {{ hc.node }}{% endif %}</span>
                     </div>
                     {% if hc.audio %}<a class="rec-link" id="sp-plink" href="/birds/rec/{{ hc.audio.rsplit('.', 1)[0] }}" title="Open this recording on its own page" aria-label="Open this recording on its own page">{{ icon("link") }}</a>{% endif %}
                     {% if sp.best_call and sp.best_call.audio %}
@@ -317,6 +319,13 @@
   if (window.NodeUI) window.NodeUI.assign({{ (sp.all_nodes or [])|tojson }});  // full roster -> colors match the feed
   var MULTI = HEARD_NODES.length > 1 && window.NodeUI;
   function nodeDot(name) { return (MULTI && name) ? window.NodeUI.dot(name) : ""; }
+  // Which mic, always spelled out on a recording row: a dot alone needs the
+  // legend, and with one mic heard there was nothing at all.
+  function nodeTag(name) {
+    if (!name) return "";
+    var i = document.createElement("i"); i.textContent = name;
+    return '<span class="rn">' + (window.NodeUI ? window.NodeUI.dot(name) : "") + i.innerHTML + '</span>';
+  }
   (function () {
     var nx = document.getElementById("sp-nodes");
     if (!nx || !MULTI) return;
@@ -355,13 +364,13 @@
       audio: {{ sp.recent_call.audio|tojson }},
       spec: {{ ((MEDIA ~ sp.recent_call.spec) if sp.recent_call.spec else None)|tojson }},
       label: "Latest recording",
-      meta: {{ (((sp.recent_call.when ~ " · ") if sp.recent_call.when else "") ~ ((sp.recent_call.conf * 100)|round|int|string) ~ "% confident")|tojson }}
+      meta: {{ (((sp.recent_call.when ~ " · ") if sp.recent_call.when else "") ~ ((sp.recent_call.conf * 100)|round|int|string) ~ "% confident" ~ ((" · " ~ sp.recent_call.node) if sp.recent_call.node else ""))|tojson }}
     }{% if sp.best_call and sp.best_call.audio %},
     best: {
       audio: {{ sp.best_call.audio|tojson }},
       spec: {{ ((MEDIA ~ sp.best_call.spec) if sp.best_call.spec else None)|tojson }},
       label: "Clearest recording",
-      meta: {{ (((sp.best_call.when ~ " · ") if sp.best_call.when else "") ~ ((sp.best_call.conf * 100)|round|int|string) ~ "% confident")|tojson }}
+      meta: {{ (((sp.best_call.when ~ " · ") if sp.best_call.when else "") ~ ((sp.best_call.conf * 100)|round|int|string) ~ "% confident" ~ ((" · " ~ sp.best_call.node) if sp.best_call.node else ""))|tojson }}
     }{% endif %}
   };
   var curKey = CLIPS.best && {{ 'true' if best_first else 'false' }} ? "best" : "latest";
@@ -474,7 +483,7 @@
           '<div class="sp-rectop"><button type="button" class="sp-rechead">' +
             '<span class="rp">' + (on && !audio.paused ? "&#10074;&#10074;" : "&#9654;") + '</span>' +
             '<span class="rw">' + esc(r.when || "") + '</span>' +
-            nodeDot(r.node) +
+            nodeTag(r.node) +
             '<span class="rc ' + cc + '">' + pct + '%</span>' +
           '</button>' + recLink(r.audio) + '</div>' +
           (r.spec ? '<div class="sp-rowspec"><div class="sp-rowneedle"></div></div>' : '') +

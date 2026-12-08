@@ -117,6 +117,27 @@ def species_lookup(s3):
 
 LOCAL_SLOP_H = 0.5   # how close the upload must be to the local reading
 
+# The naming convention also says which mic it was: Back Yard (BirdNET-Go on
+# the brain) names clips in local time, Side Yard (the Zero's ingest) in true
+# UTC. Checked against every log row that carries its node: no exceptions.
+# Side Yard went live 2026-07-23, so a UTC name before then names no mic.
+SIDE_YARD_FROM = datetime.datetime(2026, 7, 23, tzinfo=datetime.timezone.utc)
+
+
+def _node(ts, uploaded):
+    """'Back Yard' / 'Side Yard' from how the filename's instant was written,
+    or '' when the upload time can't tell."""
+    if uploaded is None:
+        return ""
+    naive = datetime.datetime.strptime(ts, "%Y%m%dT%H%M%SZ")
+    dl = abs((uploaded - naive.replace(tzinfo=LOCAL_TZ)).total_seconds())
+    du = abs((uploaded - naive.replace(tzinfo=datetime.timezone.utc)).total_seconds())
+    if dl < LOCAL_SLOP_H * 3600 and dl < du:
+        return "Back Yard"
+    if du < LOCAL_SLOP_H * 3600 and uploaded >= SIDE_YARD_FROM:
+        return "Side Yard"
+    return ""
+
 
 def _instant(ts, uploaded=None):
     """The real moment a clip was recorded, in LOCAL_TZ.
@@ -158,7 +179,7 @@ def _row(name, names, uploaded=None):
         "conf": round(conf / 100.0, 2),
         "t": when.isoformat(),
         "new": False,
-        "node": sp.get("node") or "",
+        "node": _node(ts, uploaded),
         "verified": "unverified",
     }
 
@@ -193,6 +214,11 @@ def build(s3=None, write=True):
                     if prev.get("t") != t:
                         prev["t"] = t
                         fixed += 1
+                    if not prev.get("node"):
+                        nd = _node(m.group("ts"), up)
+                        if nd:
+                            prev["node"] = nd
+                            fixed += 1
                 continue
             row = _row(name, names, up)
             if row:
