@@ -2003,6 +2003,66 @@ def birds_live_log():
         curate=_curate_on(), local=_is_local())
 
 
+_REC_STEM = re.compile(r"^[a-z0-9_]+_\d+p_\d{8}T\d{6}Z$")
+
+
+def _recording(stem):
+    """One recording by its clip name (the filename without extension), from
+    the merged log first and the per-species archive after it. None when no
+    index knows it, or curation has hidden it from the public."""
+    if not _REC_STEM.match(stem or ""):
+        return None
+    log = _sound_log_merged() or {}
+    idx = birds._memoed("rec_index:%s|%d" % (log.get("generated"), len(log.get("log") or [])),
+                        birds._MEMO_TTL,
+                        lambda: {(r.get("audio") or "").rsplit(".", 1)[0]: r
+                                 for r in (log.get("log") or []) if r.get("audio")})
+    row = idx.get(stem)
+    if row is None:
+        for name, clips in (birds.load_species_clips() or {}).items():
+            for c in clips:
+                if (c.get("audio") or "").rsplit(".", 1)[0] == stem:
+                    row = dict(c, common=c.get("common") or name)
+                    break
+            if row:
+                break
+    if row is None:
+        return None
+    row = dict(row)
+    if not _curate_on():
+        cur = birds.load_sound_curation()
+        if row.get("audio") in (cur.get("clips") or []) or \
+           (row.get("common") in (cur.get("species") or [])):
+            return None
+    return row
+
+
+@app.route("/birds/rec/<stem>", methods=["GET"])
+def birds_recording(stem):
+    """A standalone page for one recording: the link every player on the site
+    hands out. Spectrogram, play, when and which mic, and the bird it was."""
+    row = _recording(stem)
+    if not row:
+        abort(404)
+    name = row.get("common") or ""
+    canon = birds._canon_species(name)
+    name = canon[0] if canon else name
+    when = ""
+    try:
+        dt = datetime.datetime.fromisoformat(row["t"])
+        when = dt.strftime("%A, %B %-d, %Y · %-I:%M %p")
+    except (KeyError, TypeError, ValueError):
+        pass
+    shots = birds.load_gallery(shuffle=False)
+    photos = birds.species_covers(shots, single_only=True).get(name) or []
+    slug = birds.species_index(shots, birds.load_sounds()).get(birds._species_slug(name)) and \
+        birds._species_slug(name)
+    return render_template(
+        "recording.html", title="%s, heard %s" % (name, when.split(" · ")[0] if when else ""),
+        rec=row, name=name, when=when, photo=photos[0] if photos else None, slug=slug,
+        stem=stem, local=_is_local(), curate=_curate_on())
+
+
 @app.route("/birds/stats", methods=["GET"])
 def birds_stats():
     shots = birds.load_gallery(shuffle=False)

@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="{{ fonts_href }}" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="{{ fonts_href }}"></noscript>
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/site.css', v=asset_v) }}">
+    <script src="{{ url_for('static', filename='js/reclink.js', v=asset_v) }}"></script>
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">

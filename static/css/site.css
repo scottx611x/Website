@@ -2115,3 +2115,9 @@ body.sel-on .shot .away-badge { display: none; }
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* Link to a recording's standalone page (/birds/rec/<clip>), on every player. */
+.rec-link { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  color: inherit; opacity: .55; text-decoration: none; transition: opacity .15s, background .15s; }
+.rec-link:hover, .rec-link:focus-visible { opacity: 1; background: rgba(47,125,79,.12); }
+.rec-link svg { width: 16px; height: 16px; display: block; }

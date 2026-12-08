@@ -59,8 +59,11 @@
   .sp-recrow{border-bottom:1px solid rgba(13, 18, 14,.06)}
   .sp-recrow:last-child{border-bottom:none}
   .sp-rechead{display:flex; align-items:center; gap:.7rem; padding:.5rem .7rem; background:none; border:none; cursor:pointer; text-align:left; width:100%}
-  .sp-recrow:hover .sp-rechead{background:rgba(47, 125, 79,.06)}
-  .sp-recrow.on .sp-rechead{background:rgba(47, 125, 79,.1)}
+  .sp-rectop{display:flex; align-items:center; padding-right:.35rem}
+  .sp-rectop .sp-rechead{flex:1; min-width:0}
+  .sp-recrow:hover .sp-rectop{background:rgba(47, 125, 79,.06)}
+  .sp-recrow.on .sp-rectop{background:rgba(47, 125, 79,.1)}
+  .sp-pbar .rec-link{color:var(--lift, #fff)}
   .sp-rechead .rp{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.58rem}
   .sp-recrow.on .rp{background:var(--ink)}
   .sp-rechead .rw{font-family:var(--mono); flex:1; font-size:.72rem; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -215,6 +218,7 @@
                         <b id="sp-plabel">{{ "Clearest" if best_first else "Latest" }} recording</b>
                         <span id="sp-ptime">{% if hc.when %}{{ hc.when }} &middot; {% endif %}{{ (hc.conf*100)|round|int }}% confident</span>
                     </div>
+                    {% if hc.audio %}<a class="rec-link" id="sp-plink" href="/birds/rec/{{ hc.audio.rsplit('.', 1)[0] }}" title="Open this recording on its own page" aria-label="Open this recording on its own page">{{ icon("link") }}</a>{% endif %}
                     {% if sp.best_call and sp.best_call.audio %}
                     <div class="sp-toggle" id="sp-toggle" role="group" aria-label="Choose recording">
                         <button type="button"{% if not best_first %} class="on"{% endif %} data-clip="latest">latest</button>
@@ -417,6 +421,7 @@
     if (se && c.spec) se.style.backgroundImage = "url('" + c.spec + "')";
     var lbl = document.getElementById("sp-plabel"); if (lbl) lbl.textContent = c.label;
     var tm = document.getElementById("sp-ptime"); if (tm) tm.textContent = c.meta;
+    var pl = document.getElementById("sp-plink"); if (pl) pl.href = recHref(c.audio);
     wrap.style.setProperty("--p", 0);
     if (zoom) {
       var zi = zoom.querySelector(".sp-zwrap img"); if (zi && c.spec) zi.src = c.spec;
@@ -466,12 +471,12 @@
             on = curRowAudio === r.audio;
         return '<div class="sp-recrow' + (on ? " on" : "") + '" data-audio="' + esc(r.audio) + '"' +
             (r.spec ? ' data-spec="' + esc(MEDIA + r.spec) + '"' : '') + '>' +
-          '<button type="button" class="sp-rechead">' +
+          '<div class="sp-rectop"><button type="button" class="sp-rechead">' +
             '<span class="rp">' + (on && !audio.paused ? "&#10074;&#10074;" : "&#9654;") + '</span>' +
             '<span class="rw">' + esc(r.when || "") + '</span>' +
             nodeDot(r.node) +
             '<span class="rc ' + cc + '">' + pct + '%</span>' +
-          '</button>' +
+          '</button>' + recLink(r.audio) + '</div>' +
           (r.spec ? '<div class="sp-rowspec"><div class="sp-rowneedle"></div></div>' : '') +
         '</div>';
       }).join("");
@@ -532,6 +537,7 @@
       applyOrder(b.getAttribute("data-rsort") === "conf" ? "clearest" : "latest");
     });
     listEl.addEventListener("click", function (e) {
+      if (e.target.closest(".rec-link")) return;   // the link goes to the recording's own page
       var row = e.target.closest(".sp-recrow"); if (!row) return;
       var af = row.getAttribute("data-audio");
       // Scrub the active row by clicking its own spectrogram; otherwise play/toggle.

@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% set MEDIA = 'https://birds-scott-ouellette.s3.amazonaws.com/birds/sounds/clips/' %}
+{% set pct = ((rec.conf or 0) * 100)|round|int %}
+{% block meta_description %}{{ name }}, recorded by the {{ rec.node or 'yard' }} mic in North Andover, MA{% if when %} on {{ when.split(' · ')[0] }}{% endif %}. {{ pct }}% confident.{% endblock %}
+{% block og_image %}{% if rec.spec %}{{ MEDIA }}{{ rec.spec }}{% elif photo %}{{ photo }}{% else %}{{ site_url }}{{ url_for('static', filename='img/fall.jpg') }}{% endif %}{% endblock %}
+{% block head %}
+{% if rec.audio %}<meta property="og:audio" content="{{ MEDIA }}{{ rec.audio }}"><meta property="og:audio:type" content="audio/mp4">{% endif %}
+{% endblock %}
+
+{% block content %}
+<style>
+  .rc { max-width: 46rem; margin: 0 auto; padding: 0 0 3rem; }
+  .rc-kick { font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; color: var(--accent);
+             margin: 0 0 .55rem; display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+  .rc-kick a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+  .rc-kick a:hover { border-bottom-color: currentColor; }
+  .rc-head { display: flex; align-items: center; gap: 1rem; }
+  .rc-head > div { min-width: 0; }
+  .rc h1 { margin: 0; line-height: 1.05; text-wrap: balance; }
+  .rc h1 a { color: inherit; text-decoration: none; }
+  .rc h1 a:hover { color: var(--accent); }
+  .rc-sci { margin: .3rem 0 0; font-style: italic; color: var(--muted); }
+  .rc-face { flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; display: block;
+             background: var(--paper-2) center/cover no-repeat; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(13,18,14,.12); }
+
+  /* The recording: the spectrogram is the player. Tap to seek, the big button to play. */
+  .rc-player { position: relative; margin: 1.6rem 0 0; border-radius: 14px; overflow: hidden; background: #0d120e;
+               --p: 0; cursor: pointer; width: 100%; height: clamp(150px, 24vw, 230px);
+               box-shadow: 0 24px 50px -30px rgba(13,18,14,.7); }
+  .rc-player img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+  .rc-player .ph-veil { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 100%); right: 0;
+    background: linear-gradient(90deg, rgba(6,10,7,0), rgba(6,10,7,.5) 24px); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .rc-player .ph-wash { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--p) * 100%);
+    background: linear-gradient(90deg, rgba(140,196,155,.04), rgba(140,196,155,.18)); mix-blend-mode: screen;
+    opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .rc-player .ph-needle { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 100%); width: 2px; margin-left: -1px;
+    background: rgba(170,225,185,.9); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .rc-player.ph-on .ph-veil, .rc-player.ph-on .ph-wash, .rc-player.ph-on .ph-needle,
+  .rc-player.started .ph-veil, .rc-player.started .ph-wash, .rc-player.started .ph-needle { opacity: 1; }
+  .rc-play { position: absolute; left: 1rem; bottom: 1rem; width: 58px; height: 58px; border-radius: 50%; border: 0;
+             background: #8cc49b; color: #0d120e; display: grid; place-items: center; cursor: pointer;
+             box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .15s; }
+  .rc-play:hover { transform: scale(1.05); }
+  .rc-play svg { width: 24px; height: 24px; }
+  .rc-play .pz { display: none; }
+  .rc-player.ph-on .rc-play .pl { display: none; }
+  .rc-player.ph-on .rc-play .pz { display: block; }
+  .rc-time { position: absolute; right: .9rem; bottom: .8rem; font-family: var(--mono); font-size: .72rem;
+             color: rgba(220,240,225,.85); background: rgba(6,10,7,.55); padding: .2rem .5rem; border-radius: 4px; pointer-events: none; }
+  .rc-nospec { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(220,240,225,.6);
+               font-family: var(--mono); font-size: .78rem; }
+  .rc-gone { margin: .8rem 0 0; font-family: var(--mono); font-size: .74rem; color: #b3412e; }
+
+  .rc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .9rem 1.4rem;
+              margin: 1.6rem 0 0; padding: 1.1rem 1.2rem; border: 1px solid rgba(13,18,14,.1); border-radius: 12px; background: rgba(255,255,255,.35); }
+  .rc-facts div { min-width: 0; }
+  .rc-facts dt { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 .2rem; }
+  .rc-facts dd { margin: 0; font-weight: 600; color: var(--ink); }
+  .rc-conf { display: inline-block; font-family: var(--mono); font-size: .8rem; padding: .05rem .45rem; border-radius: 4px; }
+  .rc-conf.hi { background: rgba(47,125,79,.14); color: var(--accent); }
+  .rc-conf.mid { background: rgba(196,150,40,.16); color: #8a6512; }
+  .rc-conf.lo { background: rgba(13,18,14,.07); color: var(--muted); }
+
+  .rc-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.4rem 0 0; }
+  .rc-btn { font-family: var(--mono); display: inline-flex; align-items: center; gap: .45rem; font-size: .74rem;
+            padding: .5rem .95rem; border-radius: 4px; border: 1px solid rgba(13,18,14,.16); background: transparent;
+            color: var(--ink); cursor: pointer; text-decoration: none; }
+  .rc-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .rc-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .rc-btn.primary:hover { color: #fff; filter: brightness(1.08); }
+  .rc-btn svg { width: 15px; height: 15px; }
+  @media (max-width: 520px) {
+    .rc { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    .rc-face { width: 58px; height: 58px; }
+    .rc-player { border-radius: 10px; margin-top: 1.2rem; }
+    .rc-play { width: 50px; height: 50px; left: .7rem; bottom: .7rem; }
+  }
+</style>
+
+<section class="container rc">
+  <p class="rc-kick">
+    <a href="/birds/live">{{ icon('wave') }} Heard from the yard</a>
+    {% if rec.node %}<span>· {{ rec.node }} mic</span>{% endif %}
+  </p>
+  <div class="rc-head">
+    {% if photo %}<a class="rc-face" href="{{ '/birds/species/' ~ slug if slug else '#' }}" style="background-image:url('{{ photo }}')" aria-label="photos of {{ name }}"></a>{% endif %}
+    <div>
+      <h1>{% if slug %}<a href="/birds/species/{{ slug }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</h1>
+      {% if rec.sci %}<p class="rc-sci">{{ rec.sci }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="rc-player" id="rc-player" role="group" aria-label="recording of {{ name }}">
+    {% if rec.spec %}<img src="{{ MEDIA }}{{ rec.spec }}" alt="spectrogram of the {{ name }} recording">
+    {% else %}<div class="rc-nospec">no spectrogram for this one</div>{% endif %}
+    <span class="ph-wash"></span><span class="ph-veil"></span><span class="ph-needle"></span>
+    <button type="button" class="rc-play" id="rc-play" aria-label="play">
+      <svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/></svg>
+      <svg class="pz" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+    </button>
+    <span class="rc-time mono" id="rc-time"></span>
+  </div>
+  <p class="rc-gone" id="rc-gone" hidden>This clip's audio is no longer kept. The spectrogram is all that's left.</p>
+
+  <dl class="rc-facts">
+    {% if when %}<div><dt>Recorded</dt><dd>{{ when }}</dd></div>{% endif %}
+    <div><dt>Confidence</dt><dd><span class="rc-conf {{ 'hi' if pct >= 90 else ('mid' if pct >= 75 else 'lo') }}">{{ pct }}%</span></dd></div>
+    {% if rec.node %}<div><dt>Mic</dt><dd>{{ rec.node }}</dd></div>{% endif %}
+    <div><dt>Where</dt><dd>North Andover, MA</dd></div>
+  </dl>
+
+  <div class="rc-tools">
+    <button type="button" class="rc-btn primary" id="rc-share">{{ icon('link') }} <span>Copy link</span></button>
+    {% if slug %}<a class="rc-btn" href="/birds/species/{{ slug }}">More of the {{ name }}</a>{% endif %}
+    <a class="rc-btn" href="/birds/live">{{ icon('wave') }} Live from the yard</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/playhead.js', v=asset_v) }}"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("rc-player"), btn = document.getElementById("rc-play"),
+      tm = document.getElementById("rc-time");
+  var audio = new Audio();
+  audio.preload = "metadata";
+  {% if rec.audio %}audio.src = {{ (MEDIA ~ rec.audio)|tojson }};{% endif %}
+  var ph = new Playhead(audio).views([wrap]);
+  function fmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function showTime() {
+    var d = audio.duration;
+    tm.textContent = (audio.currentTime ? fmt(audio.currentTime) + " / " : "") + (d && isFinite(d) ? fmt(d) : "");
+  }
+  ["loadedmetadata", "timeupdate", "seeked", "ended"].forEach(function (e) { audio.addEventListener(e, showTime); });
+  audio.addEventListener("error", function () {
+    document.getElementById("rc-gone").hidden = false; btn.hidden = true;
+  });
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (audio.paused) { wrap.classList.add("started"); audio.play().catch(function () {}); } else audio.pause();
+  });
+  wrap.addEventListener("click", function (e) {
+    if (!audio.duration) { btn.click(); return; }
+    wrap.classList.add("started");
+    ph.seekFromEvent(wrap, e);
+    if (audio.paused) audio.play().catch(function () {});
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); btn.click(); }
+  });
+
+  // Phones get the share sheet; everything else copies the link.
+  var share = document.getElementById("rc-share"), lbl = share.querySelector("span");
+  var url = location.origin + location.pathname, title = {{ (name ~ (', ' ~ when if when else ''))|tojson }};
+  if (navigator.share && matchMedia("(hover: none)").matches) lbl.textContent = "Share";
+  share.addEventListener("click", function () {
+    if (navigator.share && matchMedia("(hover: none)").matches) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+      lbl.textContent = "Copied"; setTimeout(function () { lbl.textContent = "Copy link"; }, 1600);
+    }, function () { prompt("Link to this recording", url); });
+  });
+})();
+</script>
+{% endblock %}

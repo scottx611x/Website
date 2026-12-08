@@ -79,6 +79,39 @@ class RoutesTestCase(GenericTestBase):
         # Empty state, not the day browser.
         self.assertNotIn(b'id="dl-daytitle"', response.data)
 
+    def _rec_log(self):
+        return {"generated": "g-rec", "log": [
+            {"audio": "melanerpes_carolinus_87p_20261207T112254Z.m4a",
+             "spec": "melanerpes_carolinus_87p_20261207T112254Z_v3.png",
+             "common": "Red-bellied Woodpecker", "sci": "Melanerpes carolinus",
+             "conf": 0.87, "t": "2026-12-07T11:22:52-05:00", "node": "Back Yard"}]}
+
+    def test_recording_page(self):
+        with mock.patch.object(birds, "load_sound_log", return_value=self._rec_log()), \
+             mock.patch.object(birds, "load_sound_archive", return_value=None):
+            r = self.test_client.get("/birds/rec/melanerpes_carolinus_87p_20261207T112254Z")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b"Red-bellied Woodpecker", r.data)
+        self.assertIn(b"Back Yard", r.data)
+        self.assertIn(b"melanerpes_carolinus_87p_20261207T112254Z.m4a", r.data)
+        self.assertIn(b"87%", r.data)
+
+    def test_recording_page_unknown_or_malformed_404s(self):
+        with mock.patch.object(birds, "load_sound_log", return_value=self._rec_log()), \
+             mock.patch.object(birds, "load_sound_archive", return_value=None), \
+             mock.patch.object(birds, "load_species_clips", return_value={}):
+            self.assertEqual(self.test_client.get(
+                "/birds/rec/melanerpes_carolinus_87p_20251207T112254Z").status_code, 404)
+            self.assertEqual(self.test_client.get("/birds/rec/..%2Fetc").status_code, 404)
+
+    def test_recording_page_hidden_clip_404s_publicly(self):
+        cur = {"species": [], "clips": ["melanerpes_carolinus_87p_20261207T112254Z.m4a"]}
+        with mock.patch.object(birds, "load_sound_log", return_value=self._rec_log()), \
+             mock.patch.object(birds, "load_sound_archive", return_value=None), \
+             mock.patch.object(birds, "load_sound_curation", return_value=cur):
+            r = self.test_client.get("/birds/rec/melanerpes_carolinus_87p_20261207T112254Z")
+        self.assertEqual(r.status_code, 404)
+
     def test_photography_renders_photos_and_tags(self):
         photos = [{"id": "a", "image": "u", "thumb": "t", "title": "Red Fox",
                    "species": "Red Fox", "location": "Weir Hill", "date": "2026-06-01",

@@ -245,6 +245,8 @@
   .lv-row .rc{font-family:var(--mono); font-size:.7rem; color:var(--accent); text-align:right; white-space:nowrap}
   .lv-row .rc .cl{color:var(--muted); font-size:.82em; letter-spacing:.02em; margin-right:.12em}
   .lv-rowplay{position:relative; flex:0 0 auto; width:26px;height:26px;border-radius:50%;border:1px solid rgba(13, 18, 14,.2);background:transparent;color:var(--ink);font-size:.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .lv-pctl .rec-link{color:var(--paper)}
+  .lv-row .rec-link{width:24px; height:24px}
   .lv-rowplay:hover{background:var(--ink);color:var(--lift);border-color:var(--ink)}
   .lv-rowplay.on{background:var(--ink);color:var(--lift);border-color:var(--ink)}
   /* Each row keeps its own picture of its sound: an inline strip, not a hijacked shared view. */
@@ -600,6 +602,7 @@
                 <div class="lv-psub" id="lv-psub"></div>
               </div>
               <span class="lv-ptime" id="lv-ptime">0:00</span>
+              <a class="rec-link" id="lv-plink" href="#" hidden title="Open this recording on its own page" aria-label="Open this recording on its own page">{{ icon('link') }}</a>
             </div>
           </div>
         </div>
@@ -913,6 +916,8 @@
     player.hidden = false;
     document.getElementById("lv-pname").textContent = r.display;
     document.getElementById("lv-psub").textContent = clock(r.t) + " · " + Math.round(r.conf * 100) + "%";
+    var pl = document.getElementById("lv-plink"), ph = recHref(r.audio);
+    if (pl) { pl.hidden = !ph; if (ph) pl.href = ph; }
     var img = document.getElementById("lv-specimg");
     if (r.spec) { img.src = MEDIA + r.spec; img.parentElement.style.display = ""; }
     else { img.removeAttribute("src"); img.parentElement.style.display = "none"; }
@@ -1132,7 +1137,7 @@
       if (shareB && zoomRec) {
         var tok = (zoomRec.audio || zoomRec.spec || "").split("/").pop().replace(/\.[a-z0-9]+$/i, "") ||
                   (slugify(zoomRec.display || "") + "-" + (zoomRec.t || "").replace(/[^0-9]/g, "").slice(0, 14));
-        var url = location.origin + "/birds/live/log#rec-" + tok;
+        var url = location.origin + ((window.recHref && recHref(tok)) || "/birds/live/log#rec-" + tok);
         var done = function (ok) {
           shareB.innerHTML = ok ? "&#10003;" : "&#10007;"; shareB.classList.toggle("on", ok);
           setTimeout(function () { shareB.innerHTML = '{{ icon('link') }}'; shareB.classList.remove("on"); }, 1400);
@@ -1855,7 +1860,7 @@
         (mixedNode ? "" : nodeDot(chainNode)) +
         '<span class="rt" data-t="' + esc(top.t) + '"></span>' +
         '<span class="rc"' + (n > 1 ? ' title="clearest of ' + n + ' recordings"' : '') + '><span class="cl">conf</span> ' + Math.round((bp || c.best).conf * 100) + '%</span>' +
-        (bp ? hideBtn(bp.audio) : '') +
+        (bp ? hideBtn(bp.audio) + recLink(bp.audio) : '') +
         '</span>' +
         (bp ? '<button class="lv-rowplay" data-audio="' + esc(bp.audio) + '" aria-label="play the clearest recording">&#9654;</button>' : '') +
         '</div>' + (bp ? stripHTML(bp) : '') + '</div>';
@@ -1867,7 +1872,7 @@
             '<span class="rt2">' + clock(x.t) + (x === c.best ? ' <span class="bb">· best</span>' : '') + '</span>' +
             (mixedNode ? nodeDot(x.node) : "") +
             '<span class="rc">' + Math.round(x.conf * 100) + '%</span>' +
-            hideBtn(x.audio) +
+            hideBtn(x.audio) + recLink(x.audio) +
             (x.audio ? '<button class="lv-rowplay" data-audio="' + esc(x.audio) + '" aria-label="play this recording">&#9654;</button>' : '') +
             '</div>' + stripHTML(x) + '</div>';
         }).join("") + '</div>';

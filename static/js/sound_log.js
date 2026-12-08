@@ -270,7 +270,8 @@
   listEl.addEventListener("click", function (ev) {
     var btn = ev.target.closest(".dl-share"); if (!btn) return;
     ev.stopPropagation();
-    var url = location.origin + "/birds/live/log#rec-" + btn.getAttribute("data-token");
+    var tok = btn.getAttribute("data-token"), rh = window.recHref && recHref(tok);
+    var url = location.origin + (rh || "/birds/live/log#rec-" + tok);
     function flash(msg) {
       var ok = msg === "&#10003;";
       if (window.siteToast) siteToast(ok ? "Link copied to clipboard" : "Couldn't copy the link", ok);

@@ -2981,9 +2981,11 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
           '<span class="wh">' + esc(c.when || "") + '</span>' +
           (c.node ? '<span class="nd ' +
             (/side/i.test(c.node) ? 'side' : 'back') + '">' + esc(c.node) + '</span>' : '') +
+          recLink(c.audio) +
           '</li>';
       }).join("");
       $("bf-ocalls").onclick = function (e) {
+        if (e.target.closest(".rec-link")) return;   // opens the recording's own page
         var li = e.target.closest("li"); if (!li) return;
         var c = list[+li.dataset.i]; if (!c || !c.audio) return;
         this.querySelectorAll("li").forEach(function (x) { x.classList.remove("on"); });
