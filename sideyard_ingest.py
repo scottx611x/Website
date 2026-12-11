@@ -28,7 +28,7 @@ LAT = float(os.environ.get("SY_LAT", "42.70"))
 LON = float(os.environ.get("SY_LON", "-71.13"))
 MIN_CONF = float(os.environ.get("SY_MIN_CONF", "0.70"))
 # Per-species overrides mirror BirdNET-Go (sirens read as screech-owl -> 0.9).
-SPECIES_MIN = {"eastern screech-owl": 0.90}
+SPECIES_MIN = {"eastern screech-owl": 0.90, "long-eared owl": 0.95}
 KEEP_JSONL = int(os.environ.get("SY_KEEP", "4000"))
 
 S3_BUCKET = os.environ.get("SOUND_BUCKET", "birds-scott-ouellette")

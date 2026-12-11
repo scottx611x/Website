@@ -1037,6 +1037,32 @@ class ClipInstantTestCase(unittest.TestCase):
         self.assertEqual(sound_index._node("20261112T113939Z", None), "")
 
 
+class SoundHideRollupTestCase(unittest.TestCase):
+    """A hidden clip comes out of the per-day History rollup, not just the feed."""
+
+    def test_hidden_clip_leaves_daily_counts(self):
+        arch = {"log": [
+            {"audio": "asio_otus_90p_20261210T212622Z.m4a", "common": "Long-eared Owl",
+             "t": "2026-12-10T21:26:20-05:00"},
+            {"audio": "strix_varia_96p_20261210T203739Z.m4a", "common": "Barred Owl",
+             "t": "2026-12-10T20:37:37-05:00"},
+        ]}
+        data = {"daily": [
+            {"d": "2026-12-09", "n": 5, "sp": {"Long-eared Owl": 1, "Blue Jay": 4}},
+            {"d": "2026-12-10", "n": 9, "sp": {"Long-eared Owl": 1, "Barred Owl": 2, "Blue Jay": 6}},
+        ], "counts": {"callsToday": 9, "speciesToday": 3}}
+        cur = {"species": [], "clips": ["asio_otus_90p_20261210T212622Z.m4a",
+                                        "strix_varia_96p_20261210T203739Z.m4a"]}
+        birds._HIDDEN_DAYS.clear()
+        with mock.patch.object(birds, "load_sound_curation", return_value=cur), \
+             mock.patch.object(birds, "_raw_sound_archive", return_value=("e1", arch)):
+            out = birds.apply_sound_curation(data)
+        self.assertEqual(out["daily"][0], data["daily"][0])  # other days untouched
+        self.assertEqual(out["daily"][1]["sp"], {"Barred Owl": 1, "Blue Jay": 6})
+        self.assertEqual(out["daily"][1]["n"], 7)
+        self.assertEqual(out["counts"]["speciesToday"], 2)
+
+
 class PhotoHideTestCase(unittest.TestCase):
     """Hiding a photo drops it from the public gallery but keeps the entry."""
 

@@ -2541,6 +2541,27 @@ def apply_sound_curation(data):
     if isinstance(data.get("today"), list):
         data["today"] = [s for s in data["today"] if _sound_canon_key(s) not in supp]
     daily = data.get("daily")
+    # Hidden clips (one-off misidentifications) come out of the rollup too, or a
+    # species whose every call was hidden lingers on in the History chart.
+    gone = _hidden_day_counts(hidden) if isinstance(daily, list) and hidden else {}
+    if gone:
+        fdaily = []
+        for d in daily:
+            if isinstance(d, dict) and d.get("d") in gone:
+                d = dict(d)
+                sp = dict(d.get("sp") or {})
+                removed = 0
+                for name, n in gone[d["d"]].items():
+                    if name in sp:
+                        take = min(n, sp[name])
+                        sp[name] -= take
+                        removed += take
+                        if sp[name] <= 0:
+                            del sp[name]
+                d["sp"] = sp
+                d["n"] = max(0, (d.get("n") or 0) - removed)
+            fdaily.append(d)
+        data["daily"] = daily = fdaily
     if isinstance(daily, list) and supp:
         fdaily = []
         for d in daily:
@@ -2630,6 +2651,51 @@ def _s3_json_if_changed(key):
     val = (obj.get("ETag"), json.loads(obj["Body"].read()))
     _S3_JSON[key] = val
     return val
+
+
+_HIDDEN_DAYS = {}  # (archive etag, hidden keys) -> {day: {common: n}}
+
+
+def _raw_sound_archive():
+    """(etag, parsed archive.json) WITHOUT curation applied, or (None, None)."""
+    key = "{}/sounds/archive.json".format(S3_PREFIX)
+    try:
+        if os.environ.get("BIRDS_USE_S3"):
+            return _s3_json_if_changed(key)
+        with open(os.path.join(HERE, "birds", "sounds_archive.json")) as fh:
+            return "local", json.load(fh)
+    except Exception:  # noqa: BLE001 - not built yet / unreachable
+        return None, None
+
+
+def _hidden_day_counts(hidden):
+    """{local day: {common name: n}} for the hidden clips, so the per-day rollup
+    can drop them. Clip keys are filenames, whose timestamps aren't reliably
+    local, so the day comes from the archive row; 'common|t' keys carry it."""
+    etag, arch = _raw_sound_archive()
+    memo_key = (etag, frozenset(hidden))
+    if etag and memo_key in _HIDDEN_DAYS:
+        return _HIDDEN_DAYS[memo_key]
+    out = {}
+
+    def add(day, name):
+        if day and name:
+            out.setdefault(day, {})
+            out[day][name] = out[day].get(name, 0) + 1
+
+    seen = set()
+    for r in (arch or {}).get("log") or []:
+        if isinstance(r, dict) and r.get("audio") in hidden and r["audio"] not in seen:
+            seen.add(r["audio"])
+            add(str(r.get("t") or "")[:10], r.get("common"))
+    for k in hidden:
+        if "|" in k:
+            name, t = k.split("|", 1)
+            add(t[:10], name)
+    if etag:
+        _HIDDEN_DAYS.clear()
+        _HIDDEN_DAYS[memo_key] = out
+    return out
 
 
 def _load_sound_archive_uncached():
