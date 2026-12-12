@@ -353,6 +353,8 @@ body.field-view .gallery-header.is-stuck{
 .bf-side h2{font-family:var(--display);font-size:1.5rem;font-weight:600;
   letter-spacing:-.02em;margin:0;padding-right:2.4rem}   /* clear of the × above it */
 .bf-side h2 .bf-tnote{font-weight:400;color:var(--muted,#6b6f68)}
+.bf-side h2.bf-drill{cursor:pointer}
+.bf-side h2.bf-drill:hover{color:var(--accent)}
 .bf-side .fam{font-size:.8rem;color:var(--muted);margin:.15rem 0 0}
 .bf-obar{display:flex;align-items:center;justify-content:space-between;
   gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:.8rem}
@@ -3486,6 +3488,33 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     window.scrollTo(0, scrollAt);
     stop();
   }
+  /* The heading is a way in: tap "Peregrine Falcon" and the gallery narrows
+     to just that bird (a family heading, to that family). Reads the name off
+     the heading itself, minus any "(nest)" suffix, since half a dozen code
+     paths set it. Photography subjects have no such filter. */
+  function titleHref() {
+    var h = $("bf-otitle"), name = "";
+    h.childNodes.forEach(function (n) { if (n.nodeType === 3) name += n.textContent; });
+    name = name.trim();
+    if (PHOTO || !name) return "";
+    return famMode ? "/birds?family=" + encodeURIComponent(name) + "#family/" + slugify(name)
+                   : "/birds?bird=" + encodeURIComponent(name);
+  }
+  (function () {
+    var h = $("bf-otitle");
+    if (PHOTO) return;
+    h.classList.add("bf-drill");
+    h.setAttribute("role", "link"); h.tabIndex = 0;
+    h.title = "Show only this bird";
+    function go(e) {
+      var href = titleHref();
+      if (!href) return;
+      if (e.metaKey || e.ctrlKey) { window.open(href, "_blank"); return; }
+      location.href = href;
+    }
+    h.addEventListener("click", go);
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter") go(e); });
+  })();
   $("bf-oclose").addEventListener("click", function () {
     // Morph back to the tile the bird occupies now, if it is still on screen.
     var back = null;
