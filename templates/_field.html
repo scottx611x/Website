@@ -1925,6 +1925,10 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
   var MONTHS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
   // Curating: an edit must show the next time a bird opens, not after the
   // browser's 5-minute cache of its JSON runs out.
+  /* The deploy's version on every species-record URL: the record is cached
+     (max-age 300, stale-while-revalidate a day), so a deploy that adds a field
+     to it was otherwise read from the old copy for up to a day. */
+  var SPV = {{ (asset_v or "")|tojson }};
   var FRESH = document.getElementById("bf-curate") ? { cache: "no-store" } : undefined;
   var $ = function (id) { return document.getElementById(id); };
   function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
@@ -2424,7 +2428,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
   function detailUrl(slug) {
     return (CTX.family_slug && !(CTX.birds && CTX.birds.length))
       ? ("/birds/family/" + CTX.family_slug + ".json")
-      : ("/birds/species/" + slug + ".json");
+      : ("/birds/species/" + slug + ".json?v=" + SPV);
   }
   function getDetail(url) {
     var p = PREFETCH[url];
@@ -2505,7 +2509,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       try { history.pushState({ bf: 1 }, "", key); pushedHere = true; } catch (e) { /* file:// */ }
     }
     getDetail(famMode ? ("/birds/family/" + CTX.family_slug + ".json")
-                      : ("/birds/species/" + t.slug + ".json"))
+                      : ("/birds/species/" + t.slug + ".json?v=" + SPV))
       .then(function (d) { if (d && cur === t.slug) fill(d); })
       .catch(function (err) {
         // A bare catch here hid a 500 for a whole round: the modal opened,
@@ -2740,7 +2744,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     $("bf-omonths").innerHTML = [30, 45, 60, 50, 35, 25, 20, 30, 45, 55, 40, 30].map(function (h) {
       return '<span><i class="bf-sk" style="height:' + h + '%"></i></span>';
     }).join("");
-    fetch("/birds/species/" + slug + ".json", FRESH)
+    fetch("/birds/species/" + slug + ".json?v=" + SPV, FRESH)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && seqSpecies === slug) fill(d); })
       .catch(function (err) { console.error("species record:", err); });
