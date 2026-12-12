@@ -352,6 +352,7 @@ body.field-view .gallery-header.is-stuck{
   overflow-y:auto;max-height:100svh}
 .bf-side h2{font-family:var(--display);font-size:1.5rem;font-weight:600;
   letter-spacing:-.02em;margin:0;padding-right:2.4rem}   /* clear of the × above it */
+.bf-side h2 .bf-tnote{font-weight:400;color:var(--muted,#6b6f68)}
 .bf-side .fam{font-size:.8rem;color:var(--muted);margin:.15rem 0 0}
 .bf-obar{display:flex;align-items:center;justify-content:space-between;
   gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:.8rem}
@@ -2093,6 +2094,16 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     return m ? (/^nest/i.test(m[1]) ? "nest" : m[1].toLowerCase()) : "";
   }
 
+  /* While a nest/rookery frame is on the stage the heading says so:
+     "Baltimore Oriole (nest)". A suffix span, so whoever sets the species
+     name (textContent) wipes it and the next frame decides again. */
+  function paintTitleNote(note) {
+    var h = $("bf-otitle"), s = h.querySelector(".bf-tnote");
+    if (!note) { if (s) s.remove(); return; }
+    if (!s) { s = document.createElement("span"); s.className = "bf-tnote"; h.appendChild(s); }
+    s.textContent = " (" + note + ")";
+  }
+
   function paintCaption(f) {
     // In a family view the title is the family, so without this the stage
     // never says whether you are looking at a Mourning Dove or a Rock Pigeon.
@@ -2101,6 +2112,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       (fi + 1) + " / " + frames.length + (noteOf(f) ? "  ·  " + noteOf(f) : "") +
       (f.where ? "  ·  " + f.where : "") + (f.date ? "  ·  " + f.date : "");
     if (isFam()) markMember(f.name);
+    paintTitleNote(isFam() || photoSeq ? "" : noteOf(f));
     paintOriginal(f);
     paintStar(f);
     paintStarOnly();
