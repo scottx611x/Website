@@ -740,6 +740,10 @@ def images_filtered(shots, bird=None, family=None, area=None, ooa_only=(), media
     ``media`` ('video' = only videos, 'photo' = only stills), and ``month``
     (1–12: frames captured that month in any year — the phenology-matrix cells)."""
     bird_set = {b.strip().lower() for b in (bird or "").split(",") if b.strip()}
+    # "nest" / "rookery" typed into the search: the frames that show where a
+    # bird lives (see sign_note). "nest" covers rookeries too -- they are nests.
+    sign_q = {sign_note(b) for b in bird_set if sign_note(b)}
+    bird_set = {b for b in bird_set if not sign_note(b)}
     fam = (family or "").strip()
     want_elsewhere = area in ("elsewhere", "away")
     has_area = area in ("local", "elsewhere", "away")
@@ -755,8 +759,12 @@ def images_filtered(shots, bird=None, family=None, area=None, ooa_only=(), media
             names = [c[0].lower() for c in canons]
             if not names:
                 continue
-            if bird_set and bird_set.isdisjoint(names):
-                continue
+            if bird_set or sign_q:
+                note = frame.get("note")
+                hit_bird = bool(bird_set) and not bird_set.isdisjoint(names)
+                hit_sign = bool(note) and ("nest" in sign_q or note in sign_q)
+                if not (hit_bird or hit_sign):
+                    continue
             if fam and not any(c[1] == fam for c in canons):
                 continue
             if month_key and month_key not in (frame.get("_sort") or ""):

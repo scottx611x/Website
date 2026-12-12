@@ -212,7 +212,7 @@
             {% endif %}
             <p class="bird-active-meta">
                 {% if active_birds|length == 1 %}<span class="meta-wide">{{ bird_family }} &middot; </span>{% endif %}{% set pn = shots|length - shots_videos %}{% if pn or not shots_videos %}{{ pn }} photo{{ 's' if pn != 1 }}{% endif %}{% if pn and shots_videos %} &middot; {% endif %}{% if shots_videos %}{{ shots_videos }} video{{ 's' if shots_videos != 1 }}{% endif %}
-                {% if active_birds|length == 1 %} &middot; <a href="/birds/species/{{ active_birds[0]|slug }}"><span class="meta-wide">&#10024; full </span>profile<span class="meta-wide"></span></a> &middot; <a href="/birds/map?bird={{ active_birds[0]|urlencode }}"><span class="meta-wide">&#128205; where I find them</span><span class="meta-narrow">map</span></a>{% endif %}
+                {% if active_birds|length == 1 and bird_family %} &middot; <a href="/birds/species/{{ active_birds[0]|slug }}"><span class="meta-wide">&#10024; full </span>profile<span class="meta-wide"></span></a> &middot; <a href="/birds/map?bird={{ active_birds[0]|urlencode }}"><span class="meta-wide">&#128205; where I find them</span><span class="meta-narrow">map</span></a>{% endif %}
             </p>
         </div>
         {% endif %}
@@ -357,7 +357,7 @@
     {% set detail_only = True %}
     {% include '_field.html' %}
     {% else %}
-    <p class="empty mono" style="text-align:center;">// gallery warming up.</p>
+    <p class="empty mono" style="text-align:center;">{% if gallery_loaded %}// nothing matches these filters.{% else %}// gallery warming up.{% endif %}</p>
     {% endif %}
 </section>
 {% endblock %}

@@ -853,6 +853,9 @@ def birds_gallery():
         "birds.html",
         title="Birds",
         shots=shots,
+        # Empty because the filters matched nothing, not because the gallery
+        # has not loaded: the page says which.
+        gallery_loaded=bool(all_shots),
         # The summary line counted every frame as a photo, videos included.
         shots_videos=sum(1 for sh in shots if (sh.get("image_videos") or [None])[0]),
         # The field is built from the SAME filtered list the masonry uses, so
