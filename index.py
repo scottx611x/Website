@@ -972,6 +972,7 @@ def _field_tiles(shots, prefer=()):
                 "vsrc": (vlist[i] if (i < len(vlist) and vlist[i]) else None),
                 "w": (dm[0] if dm else 0), "h": (dm[1] if dm else 0),
                 "name": nm, "fam": fam, "slug": birds._species_slug(nm),
+                "note": birds.sign_note(raw) or sh.get("note"),
                 "vid": 1 if (i < len(vlist) and vlist[i]) else 0,
                 "away": 1 if (i < len(areas) and areas[i] == "away") else 0,
                 "where": (locs[i] if (i < len(locs) and locs[i]) else sh.get("location")),
@@ -1283,6 +1284,8 @@ def _species_payload(slug):
                  # Curate-only; always 0 for readers, who never see a
                  # hidden frame in the first place.
                  "hid": 1 if key in _hidden else 0,
+                 # "nest" / "rookery": a sign of the bird, said in the caption
+                 "note": f.get("note"),
                  }
         if _curate:
             # The fields the overlay could not edit, because it was never sent
@@ -1718,6 +1721,8 @@ def _photo_dates(shots):
         isp, imgs = s.get("image_species") or [], s.get("images") or []
         for i in range(max(1, len(imgs))):
             raw = isp[i] if i < len(isp) and isp[i] else s.get("species")
+            if birds.sign_note(raw):
+                continue  # a nest photo is not a day the bird was seen
             for name, _ in birds._canon_species_list(raw):
                 out[name].add(d)
     return {k: sorted(v) for k, v in out.items()}

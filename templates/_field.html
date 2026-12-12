@@ -1182,7 +1182,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       // Shot outside North Andover. Bottom-left, opposite the star, so a frame
       // can carry both marks without them stacking.
       (OVERVIEW ? '<span class="bf-tally">' + (SPECIES_N[SEQ[d.i]] || 1) + '</span>' : '') +
-      '<figcaption><b>' + esc(t.name) + '</b>' +
+      '<figcaption><b>' + esc(t.name) + (t.note ? ' (' + esc(t.note) + ')' : '') + '</b>' +
         (t.date ? '<span>' + esc(t.date) + (t.where ? ' · ' + esc(t.where) : '') + '</span>' : '') +
       '</figcaption>';
     // AGE is keyed by TILE index; d.i is a position in SEQ. Looking up by the
@@ -2083,12 +2083,22 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     else { a.hidden = true; a.removeAttribute("href"); }
   }
 
+  /* "nest" / "rookery": the frame is a sign of the bird, not the bird (see
+     birds.sign_note). Server frames carry it; gallery cards still have the
+     raw label ("Baltimore Oriole (nest)"), so read it from that. */
+  function noteOf(f) {
+    if (!f) return "";
+    if (f.note) return f.note;
+    var m = /\b(nests?|rookery)\b/i.exec(f.sp || "");
+    return m ? (/^nest/i.test(m[1]) ? "nest" : m[1].toLowerCase()) : "";
+  }
+
   function paintCaption(f) {
     // In a family view the title is the family, so without this the stage
     // never says whether you are looking at a Mourning Dove or a Rock Pigeon.
     $("bf-ocount").textContent =
       ((isFam() && f.name) ? f.name + "  ·  " : "") + (f.cap ? f.cap + "  ·  " : "") +
-      (fi + 1) + " / " + frames.length +
+      (fi + 1) + " / " + frames.length + (noteOf(f) ? "  ·  " + noteOf(f) : "") +
       (f.where ? "  ·  " + f.where : "") + (f.date ? "  ·  " + f.date : "");
     if (isFam()) markMember(f.name);
     paintOriginal(f);

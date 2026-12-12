@@ -315,6 +315,20 @@ class BirdsTestCase(unittest.TestCase):
                     "Harold Parker State Forest", "Glennie Woodlot"]:
             self.assertTrue(birds._is_location_line(loc), loc)
 
+    def test_nest_frames_file_under_the_species_but_are_not_sightings(self):
+        import datetime
+        self.assertEqual(birds.sign_note("Baltimore Oriole (nest)"), "nest")
+        self.assertEqual(birds.sign_note("Great Blue Heron (Rookery)"), "rookery")
+        self.assertIsNone(birds.sign_note("Baltimore Oriole"))
+        self.assertEqual(birds._canon_species_list("Baltimore Oriole (nest)")[0][0], "Baltimore Oriole")
+        shots = [{"id": "p1", "images": ["a.jpg", "b.jpg"],
+                  "image_species": ["Baltimore Oriole", "Baltimore Oriole (nest)"],
+                  "image_dates": ["2026-06-14", "2026-02-16"], "species": "Baltimore Oriole"}]
+        series = birds.stats_series(shots)
+        months = {p["name"]: p["months"] for p in series.get("pheno", [])}
+        self.assertEqual(months["Baltimore Oriole"][1], 0)   # no February oriole
+        self.assertEqual(months["Baltimore Oriole"][5], 1)
+
     def test_canon_species_does_not_invent_matches(self):
         # Descriptive captions and near-but-distinct species must NOT fuzzy-collapse.
         for junk in ["Heron Rookery", "Blue Jay eating a Goldfish", "a frog", "Rookery"]:

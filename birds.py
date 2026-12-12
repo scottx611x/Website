@@ -517,6 +517,23 @@ def _looks_like_bird(text):
     return not all(w in _NOTE_WORDS for w in words)
 
 
+# A frame labelled "Baltimore Oriole (nest)" or "Great Blue Heron (Rookery)"
+# shows where the bird lives, not the bird: it files under the species (the
+# qualifier is stripped by _canon_species) but must not count as a sighting --
+# an empty oriole nest in February is not a February oriole.
+_SIGN_RE = re.compile(r"\b(nests?|rookery)\b", re.I)
+
+
+def sign_note(raw):
+    """'nest' / 'rookery' when a per-image label marks a sign of the bird rather
+    than the bird itself, else None."""
+    m = _SIGN_RE.search(raw or "")
+    if not m:
+        return None
+    w = m.group(1).lower()
+    return "nest" if w.startswith("nest") else w
+
+
 def _canon_species_list(raw):
     """All distinct (display, family) species named in one per-image label.
 
@@ -680,6 +697,7 @@ def _pseudo_frame(shot, i):
         "image_dims": [dims[i] if i < len(dims) else None],
         "captions": [caps[i] if i < len(caps) else ""],
         "image_species": [display],
+        "note": sign_note(raw),
         "image_locations": [loc],
         "image_areas": [areas[i] if i < len(areas) else "local"],
         "image_videos": [(shot.get("image_videos") or [None] * len(images))[i]
@@ -4296,7 +4314,7 @@ def species_stats(shots, canon, family=None):
             loc = iloc[i] if i < len(iloc) and iloc[i] else shot.get("location")
             if loc and canonical_location(loc):
                 places.add(canonical_location(loc))
-            if d:
+            if d and not sign_note(raw):
                 dates.append(d)
     first, last = (min(dates), max(dates)) if dates else (None, None)
     # Distinct calendar months actually photographed in (not the first→last span,
@@ -4410,6 +4428,8 @@ def stats_series(shots, top_n=15):
             if key not in day_best or weight > day_best[key][0]:
                 day_best[key] = (weight, images[i])
             raw = isp[i] if i < len(isp) and isp[i] else shot.get("species")
+            if sign_note(raw):
+                continue  # a nest is not a sighting (no lifer/first-seen/month)
             for name, family in _canon_species_list(raw):
                 per_day_sp[key].add(name)
                 sp_month[name][d.month - 1] += 1
@@ -4651,6 +4671,8 @@ def activity_river(shots, top_n=None):
                 continue
             ym = "%04d-%02d" % (d.year, d.month)
             raw = isp[i] if i < len(isp) and isp[i] else shot.get("species")
+            if sign_note(raw):
+                continue
             for name, family in _canon_species_list(raw):
                 bins[ym][name] += 1
                 sp_total[name] += 1
