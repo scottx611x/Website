@@ -269,7 +269,7 @@ _TAXONOMY = [
         "Yellow-legged Gull",
         "Bonaparte's Gull", "Laughing Gull", "Ring-billed Gull", "American Herring Gull",
         "Great Black-backed Gull", "Lesser Black-backed Gull", "Iceland Gull", "Glaucous Gull",
-        "European Herring Gull",
+        "European Herring Gull", "Black-headed Gull",
         "Least Tern", "Caspian Tern", "Black Tern", "Common Tern", "Forster's Tern", "Royal Tern",
         "Black Skimmer"]),
     ("Loons", ["Red-throated Loon", "Common Loon"]),
