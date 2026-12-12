@@ -848,7 +848,7 @@ def birds_gallery():
     # offers "another bird at random" off exactly this tile list — so there is
     # one detail implementation instead of the gallery carrying a second,
     # quietly different one.
-    field_tiles, field_seq, field_stride, _ = _field_tiles(shots)
+    field_tiles, field_seq, field_stride, _ = _field_tiles(shots, prefer=active_birds)
     return render_template(
         "birds.html",
         title="Birds",
@@ -938,7 +938,7 @@ def birds_gallery():
     )
 
 
-def _field_tiles(shots):
+def _field_tiles(shots, prefer=()):
     """One tile per FRAME, plus a viewing order and a column stride.
 
     Shared by /birds/field and the classic gallery's field view, so both get
@@ -961,7 +961,9 @@ def _field_tiles(shots):
             names = birds._canon_species_list(raw)
             if not names:
                 continue
-            nm, fam = names[0]
+            # A frame can hold two birds ("Common Moorhen & Black-headed
+            # Gull"); filtered to one of them, the tile is that bird's.
+            nm, fam = next((n for n in names if n[0] in prefer), names[0])
             dm = dims[i] if (i < len(dims) and dims[i]) else None
             t = {
                 "src": birds.thumb_url(imgs[i]),

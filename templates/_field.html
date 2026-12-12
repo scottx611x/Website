@@ -2684,15 +2684,26 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
 
+  /* A frame can hold two birds ("Common Moorhen & Black-headed Gull"). Title
+     it by the one the gallery is filtered to, else the first named. */
+  function leadSpecies(name) {
+    var parts = String(name || "").split(" & ");
+    var want = ((window.BIRDS_ACTIVE && window.BIRDS_ACTIVE.bird) || "").split(",");
+    for (var i = 0; i < parts.length; i++) {
+      if (want.indexOf(parts[i]) >= 0) return parts[i];
+    }
+    return parts[0];
+  }
+
   /* The record follows the stage. Only re-fetched when the bird actually
      changes, so walking twelve frames of one owl is one request, not twelve. */
   function loadRecordFor(frame) {
-    var name = (frame && frame.sp) || "";
-    var slug = slugify(name.split(" & ")[0]);
+    var name = leadSpecies((frame && frame.sp) || "");
+    var slug = slugify(name);
     if (!slug || slug === seqSpecies) return;
     seqSpecies = slug;
     cur = slug;
-    $("bf-otitle").textContent = name.split(" & ")[0] || name;
+    $("bf-otitle").textContent = name;
     setFam("");
     $("bf-ofull").href = "/birds/species/" + slug;
     /* The title changes now but the record lands later; until it does, show
