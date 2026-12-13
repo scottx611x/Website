@@ -955,9 +955,18 @@
             var busiest = inWindow.reduce(function (a, k) {
                 return S.per_day[k].n > S.per_day[a].n ? k : a;
             }, inWindow[0]);
+            var lifersOn = {};
+            (S.accum || []).forEach(function (a) { (lifersOn[a.d] = lifersOn[a.d] || []).push(a.s); });
+            var spPeak = Math.max(2, d3.max(inWindow, function (k) { return S.per_day[k].sp.length; }) || 1);
+            var RAMP = ["#b7d69a", "#7fbf7a", "#3f9a5c", "#1f7a5a", "#145a5e", "#173f52"];
+            var vScale = d3.scaleSqrt().domain([1, spPeak]).range([0, 1]).clamp(true);
+            var varColor = function (n) { return d3.interpolateRgbBasis(RAMP)(vScale(Math.max(1, n))); };
+            var GOLD = "#e0a63a", TODAY = "rgba(13,18,14,0.55)";
+            var liferDays = inWindow.filter(function (k) { return lifersOn[k]; }).length;
             var chips = document.getElementById("cal-chips");
             [[inWindow.length, " days out"],
              [longest, longest === 1 ? " day longest streak" : " days longest streak"],
+             [liferDays, liferDays === 1 ? " lifer day" : " lifer days"],
              [S.per_day[busiest].n, " photos on " + d3.timeFormat("%b %-d")(new Date(busiest + "T12:00:00")) + ", the big day"]
             ].forEach(function (c) {
                 var s = document.createElement("span");
@@ -978,6 +987,10 @@
             // of the phenology matrix above.
             var rMax = cell / 2, isToday = function (d) { return fmt(d) === fmt(end); };
             var rScale = d3.scaleSqrt().domain([1, peak]).range([2, rMax]);
+            /* Size says how many photos; colour says how many species. One
+               green for everything read as a single number twice. The ramp
+               runs pale moss (one bird) to deep teal (a big mixed day), and a
+               day that added to the life list is gold. */
             var svg = d3.select(el).append("svg").attr("width", W).attr("height", H);
             d3.timeDay.range(start, d3.timeDay.offset(end, 1)).forEach(function (d) {
                 var wk = d3.timeSunday.count(start, d), dow = d.getDay();
@@ -986,8 +999,9 @@
                 if (!day) {   // empty day: a faint tick; today keeps its amber ring
                     svg.append("circle").attr("cx", cx).attr("cy", cy)
                         .attr("r", isToday(d) ? rMax : 1).attr("fill", "none")
-                        .attr("stroke", isToday(d) ? "#e8b04b" : "rgba(13,18,14,0.16)")
-                        .attr("stroke-width", isToday(d) ? 1.5 : 1);
+                        .attr("stroke", isToday(d) ? TODAY : "rgba(13,18,14,0.16)")
+                        .attr("stroke-width", isToday(d) ? 1.5 : 1)
+                        .attr("stroke-dasharray", isToday(d) ? "2 2" : null);
                     return;
                 }
                 // Days with photos are real links (keyboard / middle-click friendly).
@@ -1001,23 +1015,28 @@
                     .attr("x", cx - (cell + gap) / 2).attr("y", cy - (cell + gap) / 2)
                     .attr("width", cell + gap).attr("height", cell + gap)
                     .attr("fill", "transparent").style("cursor", "pointer");
-                var dot = parent.append("circle").attr("class", "cal-day").attr("data-key", key)
+                var lif = lifersOn[key];
+                var dot = parent.append("circle").attr("class", "cal-day" + (lif ? " cal-lifer" : "")).attr("data-key", key)
                     .style("--d", (wk * 11) + "ms")
-                    .attr("cx", cx).attr("cy", cy).attr("r", rScale(day.n)).attr("fill", "#2f7d4f")
+                    .attr("cx", cx).attr("cy", cy).attr("r", Math.max(rScale(day.n), lif ? 3.5 : 0))
+                    .attr("fill", lif ? GOLD : varColor(day.sp.length))
                     .style("pointer-events", "none");
-                if (isToday(d)) dot.attr("stroke", "#e8b04b").attr("stroke-width", 1.5);
+                var restStroke = isToday(d) ? TODAY : null;
+                if (restStroke) dot.attr("stroke", restStroke).attr("stroke-width", 1.5);
                 hit.on("pointermove", function (ev) {
                         dot.attr("stroke", "#1f5a37").attr("stroke-width", 1.5);  // hover cue
                         var sp = day.sp.slice(0, 3).join(", ") +
                                  (day.sp.length > 3 ? " +" + (day.sp.length - 3) + " more" : "");
-                        tipShow(ev, [d3.timeFormat("%a, %b %-d, %Y")(d),
-                                     day.n + (day.n === 1 ? " photo" : " photos"),
-                                     sp, "photos"], day.img);
+                        var lines = [d3.timeFormat("%a, %b %-d, %Y")(d),
+                                     day.n + (day.n === 1 ? " photo" : " photos") + "  \u00b7  " +
+                                     day.sp.length + (day.sp.length === 1 ? " species" : " species"), sp];
+                        if (lif) lines.push("\u2605 lifer: " + lif.join(", "));
+                        lines.push("photos");
+                        tipShow(ev, lines, day.img);
                     })
                     .on("pointerleave", function () {
                         tipHide();
-                        if (isToday(d)) dot.attr("stroke", "#e8b04b").attr("stroke-width", 1.5);
-                        else dot.attr("stroke", null);
+                        dot.attr("stroke", restStroke).attr("stroke-width", restStroke ? 1.5 : null);
                     });
             });
             d3.timeMonth.range(d3.timeMonth.ceil(start), end).forEach(function (d) {
@@ -1029,6 +1048,16 @@
                 svg.append("text").attr("x", 0).attr("y", top + (1 + i * 2) * (cell + gap) + 10)
                     .attr("class", "chart-tick").text(lbl[0]);
             });
+            // Legend: the colour ramp, then the gold.
+            var leg = document.createElement("div");
+            leg.className = "cal-legend mono";
+            leg.innerHTML = '<span>1 species</span>' +
+                [1, 2, 3, 5, 8, spPeak].filter(function (n, i, a) { return n <= spPeak && a.indexOf(n) === i; })
+                  .map(function (n) { return '<i style="background:' + varColor(n) + '"></i>'; }).join("") +
+                '<span>' + spPeak + '</span><span class="cal-leg-gap"></span>' +
+                '<i class="cal-leg-lifer" style="background:' + GOLD + '"></i><span>lifer day</span>' +
+                '<span class="cal-leg-gap"></span><span>size = photos</span>';
+            el.parentNode.insertBefore(leg, el.nextSibling);
             // A /birds/stats?bird=X deep-link outlines the days I shot that bird.
             window.lvFocusCal = function (name) {
                 var found = false;

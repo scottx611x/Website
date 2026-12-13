@@ -1246,6 +1246,10 @@ a.pheno-cell:hover, a.pheno-cell:focus-visible {
 /* shooting days */
 .cal-chips { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-bottom: 0.8rem; font-size: 0.75rem; color: var(--muted); }
 .cal-chip strong { color: var(--accent); font-size: 1rem; margin-right: 0.25rem; }
+.cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.6rem;
+  font-size: 0.68rem; color: var(--muted); }
+.cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.cal-legend .cal-leg-gap { width: 0.8rem; }
 .cal-day { cursor: pointer; }
 .cal-day:hover { stroke: var(--ink); stroke-width: 1.5; }
 
