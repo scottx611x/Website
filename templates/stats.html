@@ -978,6 +978,59 @@
                 chips.appendChild(s);
             });
 
+            // The tap card: one element, re-filled per day.
+            var lastPointer = "mouse";
+            el.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType; }, true);
+            var calCard = document.createElement("div");
+            calCard.className = "cal-card mono"; calCard.hidden = true; calCard.key = null;
+            document.body.appendChild(calCard);
+            var cardUndo = null;
+            function calCardHide() {
+                calCard.hidden = true; calCard.key = null;
+                if (cardUndo) { cardUndo(); cardUndo = null; }
+            }
+            function calCardShow(key, d, day, lif, dotSel, undo) {
+                calCardHide(); cardUndo = undo; calCard.key = key;
+                calCard.textContent = "";
+                var x = document.createElement("button");
+                x.type = "button"; x.className = "cal-card-x"; x.setAttribute("aria-label", "Close");
+                x.textContent = "\u00d7"; x.addEventListener("click", calCardHide);
+                calCard.appendChild(x);
+                var a = document.createElement("a");
+                a.href = "/birds?on=" + key; a.className = "cal-card-go";
+                if (day.img) {
+                    var pic = document.createElement("img");
+                    pic.src = day.img; pic.alt = ""; pic.className = "cal-card-img";
+                    pic.addEventListener("error", function () { pic.remove(); });
+                    a.appendChild(pic);
+                }
+                var add = function (cls, txt) {
+                    var r = document.createElement("div"); r.className = cls; r.textContent = txt; a.appendChild(r);
+                };
+                add("cal-card-lead", d3.timeFormat("%a, %b %-d, %Y")(d));
+                add("cal-card-row", day.n + (day.n === 1 ? " photo" : " photos") + "  \u00b7  " +
+                                    day.sp.length + " species");
+                add("cal-card-sp", day.sp.slice(0, 6).join(", ") +
+                                   (day.sp.length > 6 ? " +" + (day.sp.length - 6) + " more" : ""));
+                if (lif) add("cal-card-lifer", "\u2605 lifer: " + lif.join(", "));
+                add("cal-card-cta", "see " + (day.n === 1 ? "the photo" : "all " + day.n) + " \u2192");
+                calCard.appendChild(a);
+                calCard.hidden = false;
+                // Above the dot if it fits, else below; kept inside the screen.
+                var r = dotSel.node().getBoundingClientRect(), w = calCard.offsetWidth, h = calCard.offsetHeight;
+                var vw = document.documentElement.clientWidth;
+                var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
+                var top = r.top - h - 10 < 70 ? r.bottom + 10 : r.top - h - 10;
+                calCard.style.left = (left + window.scrollX) + "px";
+                calCard.style.top = (top + window.scrollY) + "px";
+            }
+            document.addEventListener("click", function (e) {
+                if (calCard.hidden || calCard.contains(e.target) || el.contains(e.target)) return;
+                calCardHide();
+            });
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape") calCardHide(); });
+            el.addEventListener("scroll", calCardHide, { passive: true });
+
             var cell = 13, gap = 3, top = 22, left = 30;
             var weeks = d3.timeSunday.count(start, end) + 1;
             var W = left + weeks * (cell + gap), H = top + 7 * (cell + gap) + 4;
@@ -1031,13 +1084,26 @@
                                      day.n + (day.n === 1 ? " photo" : " photos") + "  \u00b7  " +
                                      day.sp.length + (day.sp.length === 1 ? " species" : " species"), sp];
                         if (lif) lines.push("\u2605 lifer: " + lif.join(", "));
-                        lines.push("photos");
+                        if (ev.pointerType !== "mouse") return;   // touch gets the card instead
+                        lines.push("click to see them \u2192");
                         tipShow(ev, lines, day.img);
                     })
                     .on("pointerleave", function () {
                         tipHide();
+                        if (calCard.key !== key) dot.attr("stroke", restStroke).attr("stroke-width", restStroke ? 1.5 : null);
+                    });
+                /* On a phone there is no hover, so a tap went straight to the
+                   gallery and the card was never seen. First tap opens the
+                   card (with the way through); a second tap on the same day,
+                   or the card's link, goes. A mouse click still goes at once. */
+                parent.on("click", function (ev) {
+                    if (lastPointer === "mouse" || calCard.key === key) return;
+                    ev.preventDefault();
+                    calCardShow(key, d, day, lif, dot, function () {
                         dot.attr("stroke", restStroke).attr("stroke-width", restStroke ? 1.5 : null);
                     });
+                    dot.attr("stroke", "#0d120e").attr("stroke-width", 2);
+                });
             });
             d3.timeMonth.range(d3.timeMonth.ceil(start), end).forEach(function (d) {
                 svg.append("text").attr("x", left + d3.timeSunday.count(start, d) * (cell + gap))

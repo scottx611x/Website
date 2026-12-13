@@ -1250,6 +1250,24 @@ a.pheno-cell:hover, a.pheno-cell:focus-visible {
   font-size: 0.68rem; color: var(--muted); }
 .cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .cal-legend .cal-leg-gap { width: 0.8rem; }
+/* Tap card for a shooting day (touch has no hover) */
+.cal-card { position: absolute; z-index: 61; width: 15rem; padding: 0.55rem; border-radius: 10px;
+  background: var(--ink); color: var(--paper); font-size: 0.74rem; line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(13, 18, 14, 0.3); animation: cal-card-in 0.18s ease-out; }
+.cal-card[hidden] { display: none; }
+@keyframes cal-card-in { from { opacity: 0; transform: translateY(4px); } }
+.cal-card-go { display: block; color: inherit; text-decoration: none; }
+.cal-card-img { display: block; width: 100%; height: 8rem; object-fit: cover; border-radius: 6px;
+  margin-bottom: 0.45rem; background: rgba(255, 255, 255, 0.08); }
+.cal-card-lead { font-weight: 700; color: var(--lift); padding-right: 1.6rem; }
+.cal-card-sp { opacity: 0.8; }
+.cal-card-lifer { color: #e0a63a; }
+.cal-card-cta { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--lift); font-weight: 700; }
+.cal-card-x { position: absolute; top: 0.3rem; right: 0.3rem; width: 28px; height: 28px; border: 0;
+  border-radius: 50%; background: rgba(13, 18, 14, 0.6); color: #fff; font-size: 1.1rem; line-height: 1;
+  cursor: pointer; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .cal-card { animation: none; } }
 .cal-day { cursor: pointer; }
 .cal-day:hover { stroke: var(--ink); stroke-width: 1.5; }
 
