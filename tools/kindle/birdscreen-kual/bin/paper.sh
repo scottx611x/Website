@@ -6,7 +6,7 @@
 #   line 1  the file on S3        (today-2026-11-29.azw3)
 #   line 2  the name on the Kindle (Today 2026-11-29.azw3)
 # Issues land in /mnt/us/documents, where Amazon's reader lists them. Only the
-# newest KEEP issues are kept, with their reading-position (.sdr) folders.
+# newest KEEP (2) issues are kept, with their reading-position (.sdr) folders.
 # books.txt there (optional) lists one-off books, "file|Kindle name" per line:
 # each is downloaded once and never pruned.
 #
@@ -16,7 +16,7 @@
 US=${BIRDSCREEN_US:-/mnt/us}
 EXT=$US/extensions/birdscreen
 DOCS=$US/documents
-KEEP=7
+KEEP=2   # the last two evenings; finished ones go sooner (below)
 LOG=$EXT/sync.log
 CA=$US/koreader/data/ca-bundle.crt
 
@@ -31,6 +31,18 @@ fetch() { # fetch URL FILE
     else
         wget -q -O "$2" "$1"
     fi
+}
+
+# Keep only the newest KEEP issues (names sort by date). Runs on every check,
+# and again right after a download.
+prune() {
+    ls "$DOCS" | grep -E '^Today [0-9]{4}-[0-9]{2}-[0-9]{2}( [a-z]+)?\.azw3$' | sort -r | tail -n +$((KEEP + 1)) |
+        while read -r old; do
+            if [ -n "$PAPER_DRYRUN" ]; then echo "would remove $old"; continue; fi
+            rm -f "$DOCS/$old"
+            rm -rf "$DOCS/${old%.azw3}.sdr" "$DOCS/${old%.azw3}"_*.sdr
+            log "removed $old"
+        done
 }
 
 MODE=$1
@@ -115,6 +127,8 @@ sqlite3 "file:$CCDB?mode=ro" "select p_location from Entries
         log "removed $old (finished)"
     done
 
+prune
+
 if [ -f "$DOCS/$NAME" ]; then
     [ "$MODE" = manual ] && say "Paper: you already have ${NAME%.azw3}"
     exit 0
@@ -130,10 +144,4 @@ else
     exit 1
 fi
 
-# Keep only the newest issues (names sort by date).
-ls "$DOCS" | grep -E '^Today [0-9]{4}-[0-9]{2}-[0-9]{2}( [a-z]+)?\.azw3$' | sort -r | tail -n +$((KEEP + 1)) |
-    while read -r old; do
-        rm -f "$DOCS/$old"
-        rm -rf "$DOCS/${old%.azw3}.sdr" "$DOCS/${old%.azw3}"_*.sdr
-        log "removed $old"
-    done
+prune

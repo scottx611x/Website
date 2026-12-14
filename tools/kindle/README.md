@@ -63,7 +63,7 @@ permanently.
 Once Amazon's reader marks an issue finished and it hasn't been opened for
 12 hours, it's deleted along with its reading-position folder. The newest
 issue is never removed, and highlights survive because they live in the
-clippings file. Either way, only the newest 7 issues are kept.
+clippings file. Either way, only the last two evenings' issues are kept.
 
 ### One-off books
 Longer pieces, like a write-up of moving the home lab to Kubernetes, are
