@@ -387,7 +387,10 @@ def mark_published(src_dir=VIDEO_DIR):
         try:
             r = requests.get("%s/birds/species/%s.json" % (SITE, slug),
                              params={"fresh": int(time.time())}, timeout=60)
-            live = r.ok and imp["video_url"] in r.text
+            # Production serves media through a CDN host, so match the S3 key
+            # (birds/videos/<file>.mp4), not the bucket URL.
+            key = imp["video_url"].split(".amazonaws.com/", 1)[-1]
+            live = r.ok and key in r.text
         except requests.RequestException:
             live = False
         if not live:
