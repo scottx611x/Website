@@ -1,4 +1,4 @@
-.PHONY: ci test run hooks pull-curations push-curations wildlife wildlife-publish deploy
+.PHONY: ci test run hooks pull-curations push-curations wildlife wildlife-publish deploy site-videos
 
 ## deploy: package from a clean production venv, stamp version.txt, ship it.
 ## Always deploy with this, never bare `zappa update` — zappa zeroes file mtimes in
@@ -61,6 +61,21 @@ wildlife:
 ## {"<file>": {"title", "species", "location", "tags"}}.
 wildlife-publish:
 	@BIRDS_USE_S3=1 BIRDS_S3_BUCKET=birds-scott-ouellette $(or $(wildcard .venv/bin/python),python3) wildlife.py --publish $(DIR)
+
+## site-videos: put clips sent from the pipeline's /videos page ("Send to site",
+## ~/Desktop/birbs/.site_videos/<name>/) on /birds. Uploads clip + poster, adds
+## each to birds/manual_birds.json, commits, deploys, then writes
+## <name>/published.json only once the live site serves the clip. A re-sent
+## (re-rendered) clip replaces its own entry.
+SITE_PY := $(or $(wildcard .venv/bin/python),python3)
+site-videos:
+	@BIRDS_S3_BUCKET=birds-scott-ouellette $(SITE_PY) birds_manual.py --videos
+	@if ! git diff --quiet -- birds/manual_birds.json; then \
+		git add birds/manual_birds.json && \
+		git commit -q -m "Birds: videos sent from the pipeline" && \
+		$(MAKE) deploy; \
+	fi
+	@$(SITE_PY) birds_manual.py --mark-published
 
 ## hooks: install the git pre-push hook that runs `earthly +test`
 hooks:

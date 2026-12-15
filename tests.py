@@ -1640,6 +1640,49 @@ class LiveLabelsTestCase(unittest.TestCase):
             self.assertNotIn(bad, src)
 
 
+class SiteVideosTestCase(unittest.TestCase):
+    """The pipeline's "Send to site" hand-off: a clip folder becomes one manual
+    video entry; an unchanged clip is skipped and a re-render replaces it."""
+
+    def test_import_skip_and_replace(self):
+        import json
+        import os
+        import tempfile
+
+        from PIL import Image
+
+        import birds_manual as bm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            hand = os.path.join(tmp, "hand", "owl1")
+            os.makedirs(hand)
+            Image.new("RGB", (320, 180)).save(os.path.join(hand, "poster.jpg"))
+            with open(os.path.join(hand, "clip.mp4"), "wb") as fh:
+                fh.write(b"one")
+            with open(os.path.join(hand, "meta.json"), "w") as fh:
+                json.dump({"species": "Great Horned Owl", "location": "Rea St.",
+                           "date": "2026-11-16"}, fh)
+            s3 = mock.MagicMock()
+            manual = os.path.join(tmp, "manual.json")
+            with mock.patch.object(bm, "MANUAL", manual), \
+                    mock.patch("boto3.client", return_value=s3):
+                self.assertEqual(bm.process_videos(os.path.dirname(hand)), 1)
+                self.assertEqual(bm.process_videos(os.path.dirname(hand)), 0)
+                first = json.load(open(manual))[0]["image_videos"][0]
+                with open(os.path.join(hand, "clip.mp4"), "wb") as fh:
+                    fh.write(b"two")
+                self.assertEqual(bm.process_videos(os.path.dirname(hand)), 1)
+            entries = json.load(open(manual))
+            self.assertEqual(len(entries), 1)
+            e = entries[0]
+            self.assertNotEqual(e["image_videos"][0], first)
+            self.assertIn("/birds/videos/", e["image_videos"][0])
+            self.assertEqual((e["species"], e["location"], e["date"]),
+                             ("Great Horned Owl", "Rea St.", "Nov 16, 2026"))
+            self.assertEqual(s3.upload_file.call_args[1]["ExtraArgs"]["ContentType"],
+                             "video/mp4")
+
+
 if __name__ == "__main__":
     unittest.main()
 
