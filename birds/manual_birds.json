@@ -1,5 +1,333 @@
 [
   {
+    "id": "manual-video-7f585bab9be8",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/a2b07cd1a627.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Hooded Merganser"
+    ],
+    "image_locations": [
+      "Lake Cochichewick"
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-7f585bab9be8-d03e06bf72.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Hooded Merganser \u00b7 Lake Cochichewick \u00b7 Dec 5, 2026"
+    ],
+    "caption": "Hooded Merganser - Lake Cochichewick\n\nDec 5, 2026",
+    "species": "Hooded Merganser",
+    "species_list": [
+      "Hooded Merganser"
+    ],
+    "location": "Lake Cochichewick",
+    "locations": [
+      "Lake Cochichewick"
+    ],
+    "date": "Dec 5, 2026",
+    "timestamp": "2026-12-05T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_9913.MOV"
+  },
+  {
+    "id": "manual-video-7e2f76321fdf",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/713f5207eaba.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Great Horned Owl"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-7e2f76321fdf-90f4a406d5.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Great Horned Owl \u00b7 Rea St. \u00b7 Nov 16, 2026"
+    ],
+    "caption": "Great Horned Owl - Rea St.\n\nNov 16, 2026",
+    "species": "Great Horned Owl",
+    "species_list": [
+      "Great Horned Owl"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "Nov 16, 2026",
+    "timestamp": "2026-11-16T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_8310.MOV"
+  },
+  {
+    "id": "manual-video-d1486a586d36",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/30c4b046bb2b.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Dark-eyed Junco"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-d1486a586d36-faef849a42.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Dark-eyed Junco \u00b7 Rea St. \u00b7 Oct 24, 2026"
+    ],
+    "caption": "Dark-eyed Junco - Rea St.\n\nOct 24, 2026",
+    "species": "Dark-eyed Junco",
+    "species_list": [
+      "Dark-eyed Junco"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "Oct 24, 2026",
+    "timestamp": "2026-10-24T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_5197.MOV"
+  },
+  {
+    "id": "manual-video-e6d9f14c94a4",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/78118008d125.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Yellow-rumped Warbler"
+    ],
+    "image_locations": [
+      "Annie L. Sargent School"
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-e6d9f14c94a4-8033e01c11.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Yellow-rumped Warbler \u00b7 Annie L. Sargent School \u00b7 Oct 16, 2026"
+    ],
+    "caption": "Yellow-rumped Warbler - Annie L. Sargent School\n\nOct 16, 2026",
+    "species": "Yellow-rumped Warbler",
+    "species_list": [
+      "Yellow-rumped Warbler"
+    ],
+    "location": "Annie L. Sargent School",
+    "locations": [
+      "Annie L. Sargent School"
+    ],
+    "date": "Oct 16, 2026",
+    "timestamp": "2026-10-16T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_3873.MOV"
+  },
+  {
+    "id": "manual-video-eb9f92b43090",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/6fee488a0010.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Turkey Vulture"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-eb9f92b43090-e9e4fb93a2.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Turkey Vulture \u00b7 Rea St. \u00b7 Sep 26, 2026"
+    ],
+    "caption": "Turkey Vulture - Rea St.\n\nSep 26, 2026",
+    "species": "Turkey Vulture",
+    "species_list": [
+      "Turkey Vulture"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "Sep 26, 2026",
+    "timestamp": "2026-09-26T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_1120.MOV"
+  },
+  {
+    "id": "manual-video-3ff04a090022",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/e4c2d93c1258.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Barred Owl"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-3ff04a090022-ba9b3dca9a.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Barred Owl \u00b7 Rea St. \u00b7 Sep 20, 2026"
+    ],
+    "caption": "Barred Owl - Rea St.\n\nSep 20, 2026",
+    "species": "Barred Owl",
+    "species_list": [
+      "Barred Owl"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "Sep 20, 2026",
+    "timestamp": "2026-09-20T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_0069.MOV"
+  },
+  {
+    "id": "manual-video-7ebe15a86c38",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/c348ac6a1dde.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Pileated Woodpecker"
+    ],
+    "image_locations": [
+      "Weir Hill"
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-7ebe15a86c38-6922bbbb73.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Pileated Woodpecker \u00b7 Weir Hill \u00b7 Sep 18, 2026"
+    ],
+    "caption": "Pileated Woodpecker - Weir Hill\n\nSep 18, 2026",
+    "species": "Pileated Woodpecker",
+    "species_list": [
+      "Pileated Woodpecker"
+    ],
+    "location": "Weir Hill",
+    "locations": [
+      "Weir Hill"
+    ],
+    "date": "Sep 18, 2026",
+    "timestamp": "2026-09-18T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_8994.MOV"
+  },
+  {
+    "id": "manual-video-48e94cd4a086",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/dd1666cb532e.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Red-tailed Hawk"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-48e94cd4a086-49ea59e60d.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Red-tailed Hawk \u00b7 Rea St. \u00b7 Sep 12, 2026"
+    ],
+    "caption": "Red-tailed Hawk - Rea St.\n\nSep 12, 2026",
+    "species": "Red-tailed Hawk",
+    "species_list": [
+      "Red-tailed Hawk"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "Sep 12, 2026",
+    "timestamp": "2026-09-12T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_8284.MOV"
+  },
+  {
     "id": "manual-e01d52b99b42",
     "images": [
       "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/d860152c2175.jpg",
@@ -140,6 +468,170 @@
     "manual": true
   },
   {
+    "id": "manual-video-aac817b2fa92",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/38147e7ad37a.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Cooper's Hawk"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-aac817b2fa92-8eb8e20de6.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Cooper's Hawk \u00b7 Rea St. \u00b7 Aug 23, 2026"
+    ],
+    "caption": "Cooper's Hawk - Rea St.\n\nAug 23, 2026",
+    "species": "Cooper's Hawk",
+    "species_list": [
+      "Cooper's Hawk"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "Aug 23, 2026",
+    "timestamp": "2026-08-23T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_3609.MOV"
+  },
+  {
+    "id": "manual-video-d43ee8ebd033",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/949a08c826fa.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Spotted Sandpiper"
+    ],
+    "image_locations": [
+      "Weir Hill"
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-d43ee8ebd033-d8cfaf6e22.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Spotted Sandpiper \u00b7 Weir Hill \u00b7 Aug 7, 2026"
+    ],
+    "caption": "Spotted Sandpiper - Weir Hill\n\nAug 7, 2026",
+    "species": "Spotted Sandpiper",
+    "species_list": [
+      "Spotted Sandpiper"
+    ],
+    "location": "Weir Hill",
+    "locations": [
+      "Weir Hill"
+    ],
+    "date": "Aug 7, 2026",
+    "timestamp": "2026-08-07T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_1851.MOV"
+  },
+  {
+    "id": "manual-video-b71b37e67bb0",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/9eb8b2c49cfb.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Osprey"
+    ],
+    "image_locations": [
+      "Roger Wheeler State Beach, Narragansett, RI"
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-b71b37e67bb0-af8486b3c8.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Osprey \u00b7 Roger Wheeler State Beach, Narragansett, RI \u00b7 Aug 1, 2026"
+    ],
+    "caption": "Osprey - Roger Wheeler State Beach, Narragansett, RI\n\nAug 1, 2026",
+    "species": "Osprey",
+    "species_list": [
+      "Osprey"
+    ],
+    "location": "Roger Wheeler State Beach, Narragansett, RI",
+    "locations": [
+      "Roger Wheeler State Beach, Narragansett, RI"
+    ],
+    "date": "Aug 1, 2026",
+    "timestamp": "2026-08-01T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_0877.MOV"
+  },
+  {
+    "id": "manual-video-452232f33c9f",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/839939b519c1.jpg"
+    ],
+    "image_dims": [
+      [
+        1600,
+        900
+      ]
+    ],
+    "image_species": [
+      "Cedar Waxwing"
+    ],
+    "image_locations": [
+      "Annie L. Sargent School"
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-452232f33c9f-5ba4c078c2.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Cedar Waxwing \u00b7 Annie L. Sargent School \u00b7 Jul 18, 2026"
+    ],
+    "caption": "Cedar Waxwing - Annie L. Sargent School\n\nJul 18, 2026",
+    "species": "Cedar Waxwing",
+    "species_list": [
+      "Cedar Waxwing"
+    ],
+    "location": "Annie L. Sargent School",
+    "locations": [
+      "Annie L. Sargent School"
+    ],
+    "date": "Jul 18, 2026",
+    "timestamp": "2026-07-18T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "DSC_8789.MOV"
+  },
+  {
     "id": "manual-c125ce7fde64",
     "images": [
       "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/6826419c53c5.jpg"
@@ -176,6 +668,47 @@
     "timestamp": "2026-06-27T12:00:00+0000",
     "weight": 0.5,
     "manual": true
+  },
+  {
+    "id": "manual-video-d665b0c304bc",
+    "images": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/images/6980e2ebece6.jpg"
+    ],
+    "image_dims": [
+      [
+        1280,
+        1920
+      ]
+    ],
+    "image_species": [
+      "Barred Owl"
+    ],
+    "image_locations": [
+      "Rea St."
+    ],
+    "image_videos": [
+      "https://birds-scott-ouellette.s3.amazonaws.com/birds/videos/manual-video-d665b0c304bc-3194f04dde.mp4"
+    ],
+    "image_indices": [
+      0
+    ],
+    "captions": [
+      "Barred Owl \u00b7 Rea St. \u00b7 May 30, 2026"
+    ],
+    "caption": "Barred Owl - Rea St.\n\nMay 30, 2026",
+    "species": "Barred Owl",
+    "species_list": [
+      "Barred Owl"
+    ],
+    "location": "Rea St.",
+    "locations": [
+      "Rea St."
+    ],
+    "date": "May 30, 2026",
+    "timestamp": "2026-05-30T12:00:00+0000",
+    "weight": 0.5,
+    "manual": true,
+    "source": "owl~2.mp4"
   },
   {
     "id": "manual-8d76ba642982",
