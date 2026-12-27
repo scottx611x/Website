@@ -2,9 +2,14 @@
 Description=Side Yard mic -> local 30s segments (store-and-forward)
 After=sound.target
 StartLimitIntervalSec=0
+# asetpts: time the audio by its sample count, not the wall clock. The Zero has
+# no RTC, boots on a stale saved clock, and jumps ahead when NTP syncs; with
+# ALSA's wall-clock timestamps that jump (2026-12-27, after the Christmas outage)
+# left the segment muxer writing one endless file, so nothing shipped.
 [Service]
 ExecStart=/usr/bin/ffmpeg -nostdin -hide_banner -loglevel warning \
   -f alsa -channels 1 -sample_rate 48000 -i plughw:CARD=Audio,DEV=0 \
+  -af asetpts=N/SR/TB \
   -c:a flac -compression_level 0 -f segment -segment_time 30 -reset_timestamps 1 -strftime 1 \
   /var/spool/sideyard/seg_%%Y%%m%%dT%%H%%M%%S.flac
 Restart=always
