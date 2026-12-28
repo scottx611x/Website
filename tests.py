@@ -1683,6 +1683,26 @@ class SiteVideosTestCase(unittest.TestCase):
                              "video/mp4")
 
 
+class SideYardIngestTestCase(unittest.TestCase):
+    """Side Yard owls: night-only owls are dropped in daylight like BirdNET-Go's
+    daylight filter, and the allow-list keeps owls the range model omits."""
+
+    def test_daylight_window(self):
+        import datetime as dt
+
+        import sideyard_ingest as si
+
+        dawn, dusk = si.civil_twilight(dt.date(2026, 12, 27))
+        self.assertEqual((dawn.hour, dusk.hour), (6, 16))   # ~06:41 / ~16:48 EST
+        at = lambda h, m=0: dt.datetime(2026, 12, 27, h, m, tzinfo=si.TZ)
+        self.assertFalse(si.is_daytime(at(7, 0)))     # before dawn + 1 h
+        self.assertTrue(si.is_daytime(at(12, 0)))
+        self.assertFalse(si.is_daytime(at(16, 0)))    # after dusk - 1 h
+        self.assertIn("barred owl", si.INCLUDE)
+        self.assertNotIn("barred owl", si.NIGHT_ONLY)
+        self.assertIn("eastern screech-owl", si.EXCLUDE)
+
+
 if __name__ == "__main__":
     unittest.main()
 

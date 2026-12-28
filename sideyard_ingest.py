@@ -41,6 +41,35 @@ INCLUDE = {"barred owl", "great horned owl", "eastern screech-owl", "snowy owl",
            "virginia rail", "sora", "chimney swift"}
 EXCLUDE = {"ruffed grouse", "eastern screech-owl"}   # Scott's dog; sirens
 _ALLOWED = {}
+# Mirrors BirdNET-Go's daylight filter (offset 1): these owls are dropped from
+# civil dawn + 1 h to civil dusk - 1 h. Barred, Great Horned, Short-eared and
+# Snowy call by day and are kept.
+NIGHT_ONLY = {"northern saw-whet owl", "barn owl", "long-eared owl", "eastern screech-owl"}
+DAYLIGHT_OFFSET = dt.timedelta(hours=1)
+
+
+def civil_twilight(day):
+    """(civil dawn, civil dusk) for ``day`` at LAT/LON as aware datetimes in TZ,
+    from NOAA's solar-position approximation (sun 6 degrees below the horizon)."""
+    import math
+    g = 2 * math.pi / 365 * (day.timetuple().tm_yday - 1)
+    eqtime = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g)
+                       - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    decl = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g)
+            - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g)
+            - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    lat = math.radians(LAT)
+    ha = math.degrees(math.acos(math.cos(math.radians(96)) / (math.cos(lat) * math.cos(decl))
+                                - math.tan(lat) * math.tan(decl)))
+    midnight = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc)
+    dawn = midnight + dt.timedelta(minutes=720 - 4 * (LON + ha) - eqtime)
+    dusk = midnight + dt.timedelta(minutes=720 - 4 * (LON - ha) - eqtime)
+    return dawn.astimezone(TZ), dusk.astimezone(TZ)
+
+
+def is_daytime(t):
+    dawn, dusk = civil_twilight(t.date())
+    return dawn + DAYLIGHT_OFFSET <= t < dusk - DAYLIGHT_OFFSET
 
 
 def allowed_species(day):
@@ -156,6 +185,8 @@ def main():
             if conf < floor:
                 continue
             t = start + dt.timedelta(seconds=float(d["start_time"]))
+            if common.lower() in NIGHT_ONLY and is_daytime(t):
+                continue
             base = "%s_%dp_%s" % (re.sub(r"[^a-z0-9]+", "_", d["scientific_name"].lower()).strip("_"),
                                   round(conf * 100), t.astimezone(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
             m4a, png = base + ".m4a", base + "_v3.png"
