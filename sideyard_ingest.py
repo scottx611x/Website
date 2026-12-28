@@ -28,7 +28,31 @@ LAT = float(os.environ.get("SY_LAT", "42.70"))
 LON = float(os.environ.get("SY_LON", "-71.13"))
 MIN_CONF = float(os.environ.get("SY_MIN_CONF", "0.70"))
 # Per-species overrides mirror BirdNET-Go (sirens read as screech-owl -> 0.9).
-SPECIES_MIN = {"eastern screech-owl": 0.90, "long-eared owl": 0.95}
+SPECIES_MIN = {"eastern screech-owl": 0.90, "long-eared owl": 0.95,
+               "great horned owl": 0.85, "barn owl": 0.90}
+# Which species may be reported, mirroring BirdNET-Go's range filter. birdnetlib's
+# own lat/lon filter uses a 0.03 occurrence cut, and at that cut NO owl survives in
+# any season, so the Side Yard could never report one (found 2026-12-27). BirdNET-Go
+# uses 0.01 plus an explicit include list for night birds; do the same here.
+RANGE_THRESHOLD = 0.01
+INCLUDE = {"barred owl", "great horned owl", "eastern screech-owl", "snowy owl",
+           "short-eared owl", "barn owl", "northern saw-whet owl", "long-eared owl",
+           "eastern whip-poor-will", "common nighthawk", "american woodcock",
+           "virginia rail", "sora", "chimney swift"}
+EXCLUDE = {"ruffed grouse", "eastern screech-owl"}   # Scott's dog; sirens
+_ALLOWED = {}
+
+
+def allowed_species(day):
+    """Common names (lowercase) that may be reported on ``day``: the range list
+    for that week at RANGE_THRESHOLD, plus INCLUDE, minus EXCLUDE."""
+    week = day.isocalendar()[1]
+    if week not in _ALLOWED:
+        from birdnetlib.species import SpeciesList
+        names = {sp["common_name"].lower() for sp in SpeciesList().return_list(
+            lon=LON, lat=LAT, date=day, threshold=RANGE_THRESHOLD)}
+        _ALLOWED[week] = (names | INCLUDE) - EXCLUDE
+    return _ALLOWED[week]
 KEEP_JSONL = int(os.environ.get("SY_KEEP", "4000"))
 
 S3_BUCKET = os.environ.get("SOUND_BUCKET", "birds-scott-ouellette")
@@ -114,16 +138,20 @@ def main():
                 os.rename(seg, os.path.join(DONE, os.path.basename(seg)))
                 continue
         try:
-            rec = Recording(analyzer, src, lat=LAT, lon=LON, date=start.date(),
+            # No lat/lon here: the range filter is applied below (allowed_species).
+            rec = Recording(analyzer, src,
                             min_conf=min(MIN_CONF, min(SPECIES_MIN.values(), default=MIN_CONF)))
             rec.analyze()
         except Exception as e:  # a corrupt/partial segment shouldn't stall the queue
             print("analyze failed %s: %s" % (seg, e), file=sys.stderr)
             os.rename(seg, os.path.join(DONE, os.path.basename(seg)))
             continue
+        allowed = allowed_species(start.date())
         for d in rec.detections:
             conf = d["confidence"]
             common = d["common_name"]
+            if common.lower() not in allowed:
+                continue
             floor = SPECIES_MIN.get(common.lower(), MIN_CONF)
             if conf < floor:
                 continue
