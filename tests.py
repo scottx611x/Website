@@ -1766,6 +1766,82 @@ class BotGuardTestCase(unittest.TestCase):
         self.assertIn(b"Disallow: /_x/", self.get("/robots.txt", ip="127.0.0.1").data)
 
 
+class JuvenileFacetTestCase(unittest.TestCase):
+    """Young birds as a gallery facet: labels, pipeline records and caption lines."""
+
+    def _shot(self, pid, labels, caption="", ages=None):
+        n = len(labels)
+        sh = {"id": pid, "images": ["https://x/birds/images/%s-%d.jpg" % (pid, i) for i in range(n)],
+              "image_species": labels, "captions": [""] * n, "caption": caption,
+              "species": labels[0], "timestamp": "2026-07-01T00:00:00+0000",
+              "image_videos": [None] * n, "image_indices": list(range(n))}
+        if ages:
+            sh["image_ages"] = ages
+        return sh
+
+    def test_life_stage_words(self):
+        for t in ("Juvenile Barred Owl", "American Robin (Juvenile)", "Carolina Wren fledglings",
+                  "Baby Barred Owl", "European Starling Juveniles", "Red-tailed Hawk (imm.)"):
+            self.assertEqual(birds.life_stage(t), "juvenile", t)
+        for t in ("Barred Owl", "Juvenal Owl?", None, ""):
+            self.assertIsNone(birds.life_stage(t), t)
+
+    def test_caption_line_with_parent_is_ambiguous(self):
+        self.assertEqual(birds._caption_juvenile_species("Chipping Sparrow (Juvenile) - Rea St."),
+                         {"chipping sparrow"})
+        self.assertEqual(birds._caption_juvenile_species("Juvenile Barred Owl and parent"), set())
+
+    def test_frame_age_sources(self):
+        label = self._shot("a", ["Juvenile Barred Owl", "Barred Owl"])
+        self.assertEqual([birds.frame_age(label, i) for i in range(2)], ["juvenile", None])
+        rec = self._shot("b", ["American Robin", "Blue Jay"], ages=["juvenile", None])
+        self.assertEqual([birds.frame_age(rec, i) for i in range(2)], ["juvenile", None])
+        cap = self._shot("c", ["Chipping Sparrow", "Northern Cardinal"],
+                         caption="Chipping Sparrow (Juvenile)\nNorthern Cardinal\n\n7-24-26")
+        self.assertEqual([birds.frame_age(cap, i) for i in range(2)], ["juvenile", None])
+
+    def test_filter_and_typed_search(self):
+        shots = [self._shot("a", ["Juvenile Barred Owl", "Barred Owl"]),
+                 self._shot("b", ["American Robin", "Blue Jay"], ages=["juvenile", None])]
+        self.assertEqual(len(birds.images_filtered(shots, age="juvenile")), 2)
+        self.assertEqual(len(birds.images_filtered(shots, bird="juv")), 2)
+        hits = birds.images_filtered(shots, bird="juvenile,barred owl")
+        self.assertEqual([f["post_id"] for f in hits], ["a"])
+
+    def _match(self, shot, rec, saved):
+        def fake_load(path, kind):
+            if path in saved:
+                return saved[path]
+            if path == birds.IMAGE_SPECIES_FILE:
+                return {"p1": ["American Robin"] * 2}
+            return kind()
+        with mock.patch.object(birds, "_load_post_records", return_value=[rec]), \
+                mock.patch.object(birds, "_load_curation", side_effect=fake_load), \
+                mock.patch.object(birds, "_save_curation", side_effect=lambda p, d: saved.__setitem__(p, d)):
+            birds.match_post_records([shot])
+
+    def test_age_backfill_requires_matching_species(self):
+        shot = self._shot("p1", ["American Robin", "American Robin"],
+                          caption="American Robin (Juvenile)\n\n7-16-26")
+        rec = {"caption": shot["caption"], "files": ["a.jpg", "b.jpg"],
+               "species": ["American Robin (Juvenile)", "American Robin (Juvenile)"]}
+        saved = {}
+        self._match(shot, rec, saved)
+        self.assertEqual(saved[birds.IMAGE_AGES_FILE], {"p1": ["juvenile", "juvenile"]})
+        # A record whose species disagree with what is stored is not trusted.
+        saved = {}
+        rec["species"] = ["Blue Jay (Juvenile)", "Blue Jay"]
+        self._match(shot, rec, saved)
+        self.assertNotIn(birds.IMAGE_AGES_FILE, saved)
+
+    def test_gallery_route_age_param(self):
+        c = index.app.test_client()
+        for q in ("/birds?age=juvenile&seed=1", "/birds?bird=juvenile&seed=1"):
+            r = c.get(q)
+            self.assertEqual(r.status_code, 200, q)
+            self.assertIn(b"Juveniles", r.data)
+
+
 if __name__ == "__main__":
     unittest.main()
 

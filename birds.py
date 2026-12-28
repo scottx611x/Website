@@ -698,6 +698,7 @@ def _pseudo_frame(shot, i):
         "captions": [caps[i] if i < len(caps) else ""],
         "image_species": [display],
         "note": sign_note(raw),
+        "age": frame_age(shot, i, raw, canons),
         "image_locations": [loc],
         "image_areas": [areas[i] if i < len(areas) else "local"],
         "image_videos": [(shot.get("image_videos") or [None] * len(images))[i]
@@ -733,7 +734,7 @@ def _interleave_buckets(buckets):
 
 
 def images_filtered(shots, bird=None, family=None, area=None, ooa_only=(), media=None,
-                    month=None):
+                    month=None, age=None):
     """Interleaved single-image frames matching ALL active filters (composable):
     ``bird`` (species display name), ``family`` (Merlin group), ``area``
     ('local' = North Andover, 'elsewhere' = ⚠️ out-of-area-only species),
@@ -744,6 +745,11 @@ def images_filtered(shots, bird=None, family=None, area=None, ooa_only=(), media
     # bird lives (see sign_note). "nest" covers rookeries too -- they are nests.
     sign_q = {sign_note(b) for b in bird_set if sign_note(b)}
     bird_set = {b for b in bird_set if not sign_note(b)}
+    # "juvenile" (or "juv", "baby", "fledgling"...) typed into the search is the
+    # age facet, composable with a species: "juvenile, barred owl".
+    if bird_set & AGE_TERMS:
+        age = "juvenile"
+        bird_set -= AGE_TERMS
     fam = (family or "").strip()
     want_elsewhere = area in ("elsewhere", "away")
     has_area = area in ("local", "elsewhere", "away")
@@ -766,6 +772,8 @@ def images_filtered(shots, bird=None, family=None, area=None, ooa_only=(), media
                 if not (hit_bird or hit_sign):
                     continue
             if fam and not any(c[1] == fam for c in canons):
+                continue
+            if age and frame.get("age") != age:
                 continue
             if month_key and month_key not in (frame.get("_sort") or ""):
                 continue
@@ -1002,7 +1010,7 @@ def _shuffle_images_weighted(shot):
     # first), so the cover + carousel vary per load but lean toward those favorites.
     order = sorted(range(n), key=lambda i: random.random() ** (1.0 / (n - i)), reverse=True)
     for key in ("images", "captions", "image_species", "image_locations", "image_areas",
-                "image_indices", "image_videos", "image_dims", "image_dates"):
+                "image_indices", "image_videos", "image_dims", "image_dates", "image_ages"):
         seq = shot.get(key)
         if isinstance(seq, list) and len(seq) == n:
             shot[key] = [seq[i] for i in order]
@@ -1473,6 +1481,67 @@ def load_image_dates():
     return _load_curation(IMAGE_DATES_FILE, dict)
 
 
+def load_image_ages():
+    """Per-image life stage, keyed by post id -> list of "juvenile" | None (see
+    IMAGE_AGES_FILE). Same never-rewrite semantics as the image_dates store."""
+    return _load_curation(IMAGE_AGES_FILE, dict)
+
+
+# Words that mark a young bird in a label or caption line: "Juvenile Barred Owl",
+# "American Robin (Juvenile)", "Carolina Wren fledglings", "Baby Barred Owl".
+_JUVENILE_RE = re.compile(
+    r"\b(juveniles?|juv|immatures?|imm|fledglings?|fledgl\w*|bab(?:y|ies)|young|chicks?|"
+    r"nestlings?|hatchlings?|first[- ]year|1st[- ]year|owlets?|eaglets?|goslings?|"
+    r"ducklings?|cygnets?)\b", re.I)
+# On the same line these mean an adult is in the frame too ("and parent").
+_ADULT_RE = re.compile(r"\b(adults?|parents?|mom|mother|dad|father)\b", re.I)
+AGE_TERMS = {"juvenile", "juveniles", "juv", "immature", "young", "baby", "babies",
+             "fledgling", "fledglings", "chick", "chicks", "nestling", "owlet"}
+
+
+def life_stage(text):
+    """"juvenile" when a label names a young bird, else None."""
+    return "juvenile" if text and _JUVENILE_RE.search(text) else None
+
+
+def _caption_juvenile_species(caption):
+    """Species a caption marks as young, one line at a time ("Chipping Sparrow
+    (Juvenile)"). A line that also names an adult ("Juvenile Barred Owl and
+    parent") is left out: it can't say which frames show which bird."""
+    out = set()
+    for line in (caption or "").splitlines():
+        if life_stage(line) and not _ADULT_RE.search(line):
+            for display, _fam in _canon_species_list(line.split(" - ")[0]):
+                out.add(display.lower())
+    return out
+
+
+def frame_age(shot, i, raw=None, canons=None):
+    """Life stage of frame ``i``: its own label first, then the pipeline record
+    baked into image_ages, then a caption line about that species."""
+    if raw is None:
+        isp = shot.get("image_species") or []
+        raw = isp[i] if i < len(isp) and isp[i] else shot.get("species")
+    if life_stage(raw):
+        return "juvenile"
+    ages = shot.get("image_ages") or []
+    if i < len(ages) and ages[i]:
+        return ages[i]
+    young = _caption_juvenile_species(shot.get("caption"))
+    if young:
+        names = [c[0].lower() for c in (canons if canons is not None else _canon_species_list(raw))]
+        if names and all(n in young for n in names):
+            return "juvenile"
+    return None
+
+
+def juvenile_total(shots):
+    """How many gallery frames show a young bird (search box + menu count)."""
+    return memoed_gallery("juvenile_total", lambda: sum(
+        1 for sh in shots for i in range(len(sh.get("images") or []))
+        if frame_age(sh, i) == "juvenile"))
+
+
 def _norm_md_date(raw):
     """Pipeline 'M-D-YY' (or M/D/YYYY) -> ISO date string, else None."""
     m = _DATE_RE.search(str(raw or ""))
@@ -1757,7 +1826,8 @@ def match_post_records(shots):
         return 0
     store = load_image_species()
     dstore = load_image_dates()
-    added_dates = 0
+    astore = load_image_ages()
+    added_dates = added_ages = 0
     by_key, by_species = {}, {}
     for rec in records:
         nfiles = len(rec.get("files") or [])
@@ -1781,7 +1851,10 @@ def match_post_records(shots):
     added = 0
     for shot in shots:
         pid, n = shot.get("id"), len(shot.get("images") or [])
-        if not pid or pid in store or n < 2:
+        # A post whose species are already stored is revisited only for its
+        # ages (backfill: the age store came later than the species store).
+        stored = store.get(pid)
+        if not pid or n < 2 or (stored and pid in astore):
             continue
         recs = by_key.get((_norm_caption(shot.get("caption")), n))
         if not recs:
@@ -1799,7 +1872,8 @@ def match_post_records(shots):
             # whichever was processed first would claim a record that may belong
             # to the other. If a key is contested, nobody gets it — the heuristic
             # and the manual edits are a better answer than a confident guess.
-            if len(recs) != 1 or _species_claims.get(skey, 0) != 1:
+            # (A stored post is checked against its stored species below instead.)
+            if len(recs) != 1 or (not stored and _species_claims.get(skey, 0) != 1):
                 continue
         rec = recs[0]
         if len(recs) > 1 and shot.get("timestamp"):
@@ -1827,6 +1901,16 @@ def match_post_records(shots):
             # the store holds multi-species labels and the readers split them.
             multi = _canon_species_list(clean)
             names.append(" & ".join(c[0] for c in multi) if multi else None)
+        if len(names) == n and all(names) and pid not in astore and (
+                not stored or [x.lower() for x in stored] == [x.lower() for x in names]):
+            # Only when this record provably belongs to the post: for a stored
+            # post, its per-frame species must be exactly the stored ones.
+            ages = [life_stage(r) for r in rec.get("species") or []]
+            if any(ages):
+                astore[pid] = ages
+                added_ages += 1
+        if stored:
+            continue
         if len(names) == n and all(names):
             store[pid] = names
             added += 1
@@ -1859,6 +1943,8 @@ def match_post_records(shots):
         _save_curation(IMAGE_SPECIES_FILE, store)
     if added_dates:
         _save_curation(IMAGE_DATES_FILE, dstore)
+    if added_ages:
+        _save_curation(IMAGE_AGES_FILE, astore)
     return added
 
 
@@ -1924,6 +2010,7 @@ def apply_overrides(shots, overrides=None, apply_exclusions=True):
         overrides = load_overrides()
     per_image = load_image_species()
     per_dates = load_image_dates()
+    per_ages = load_image_ages()
     for shot in shots:
         override = overrides.get(shot.get("id"))
         if override:
@@ -2018,6 +2105,9 @@ def apply_overrides(shots, overrides=None, apply_exclusions=True):
         idates = per_dates.get(shot.get("id"))
         if idates and len(idates) == len(shot.get("images") or []):
             shot["image_dates"] = list(idates)
+        iages = per_ages.get(shot.get("id"))
+        if iages and len(iages) == len(shot.get("images") or []):
+            shot["image_ages"] = list(iages)
         shot["ambiguous"] = (not override) and _is_ambiguous(shot)
         shot["image_areas"] = _image_areas(shot)
         # Manual out-of-area overrides overlay the caption-derived areas.
@@ -2052,7 +2142,7 @@ def _apply_image_exclusions(shot, excluded):
     if len(keep) == n:
         return
     for key in ("images", "captions", "image_species", "image_locations",
-                "image_areas", "image_videos", "image_dims", "image_dates"):
+                "image_areas", "image_videos", "image_dims", "image_dates", "image_ages"):
         seq = shot.get(key)
         if isinstance(seq, list) and len(seq) == n:
             shot[key] = [seq[i] for i in keep]
@@ -2242,6 +2332,10 @@ EXCLUDED_FILE = os.path.join(HERE, "birds", "excluded.json")
 OVERRIDES_FILE = os.path.join(HERE, "birds", "overrides.json")
 IMAGE_SPECIES_FILE = os.path.join(HERE, "birds", "image_species.json")
 IMAGE_DATES_FILE = os.path.join(HERE, "birds", "image_dates.json")
+# Per-image life stage ("juvenile" | None), keyed by post id like image_dates.
+# Baked from the pipeline's per-photo records, whose labels keep the "(Juvenile)"
+# that the species store drops when it canonicalizes.
+IMAGE_AGES_FILE = os.path.join(HERE, "birds", "image_ages.json")
 LIFERS_FILE = os.path.join(HERE, "birds", "lifers.json")
 # Starred frames: the ones worth printing. Keyed "<post id>-<index>" like the
 # re-ID queue, because a star belongs to one FRAME, not a whole post.
@@ -2267,6 +2361,7 @@ _CURATION_S3 = {
     OVERRIDES_FILE: "{}/overrides.json".format(S3_PREFIX),
     IMAGE_SPECIES_FILE: "{}/image_species.json".format(S3_PREFIX),
     IMAGE_DATES_FILE: "{}/image_dates.json".format(S3_PREFIX),
+    IMAGE_AGES_FILE: "{}/image_ages.json".format(S3_PREFIX),
     REID_QUEUE_FILE: "{}/reid_queue.json".format(S3_PREFIX),
     SOUND_CURATION_FILE: "{}/sounds/curation.json".format(S3_PREFIX),
     LIFERS_FILE: "{}/lifers.json".format(S3_PREFIX),

@@ -72,7 +72,11 @@
                 entries: (BIRD_INDEX.families || []).map(function (f) {
                     return { kind: "family", broad: true, name: f.n, count: f.c,
                              meta: f.k + " species · " + f.c + " photos" };
-                }).concat((BIRD_INDEX.species || []).map(function (s) {
+                }).concat(BIRD_INDEX.juveniles ? [{
+                    kind: "age", broad: true, name: "Juveniles", count: BIRD_INDEX.juveniles,
+                    alt: ["juvenile", "juv", "young", "baby", "fledgling", "immature", "chick"],
+                    meta: "young birds · " + BIRD_INDEX.juveniles + " photos" }] : []
+                ).concat((BIRD_INDEX.species || []).map(function (s) {
                     // A species also answers to its family name, so "hawk"
                     // surfaces the hawks even where the bird is an eagle.
                     return { kind: "species", name: s.n, count: s.c, alt: [s.f],
@@ -87,7 +91,8 @@
                 browseHead: "Browse by family",
                 none: function (q) { return "No bird or family matches “" + q + "”"; },
                 choose: function (o) {
-                    if (o.kind === "family") birdsGo(null, { family: o.name, bird: "" });
+                    if (o.kind === "age") birdsGo(null, { age: "juvenile" });
+                    else if (o.kind === "family") birdsGo(null, { family: o.name, bird: "" });
                     else birdsGo(null, { addBird: o.name });
                 },
                 fallback: birdPick
@@ -128,6 +133,14 @@
                 <button type="button" role="menuitemcheckbox" class="vm-opt{% if active_star %} on{% endif %}"
                         aria-checked="{{ 'true' if active_star else 'false' }}"
                         onclick="birdsGo(null,{star:'{{ '' if active_star else '1' }}'})">Starred<span class="vm-num">{{ star_count }}</span></button>
+                {# Young birds: labels, pipeline records and caption lines that say
+                   "juvenile" / "baby" / "fledgling" (birds.frame_age). Composes
+                   with everything, like Starred. #}
+                {% if juvenile_count or active_age %}
+                <button type="button" role="menuitemcheckbox" class="vm-opt{% if active_age == 'juvenile' %} on{% endif %}"
+                        aria-checked="{{ 'true' if active_age == 'juvenile' else 'false' }}"
+                        onclick="birdsGo(null,{age:'{{ '' if active_age == 'juvenile' else 'juvenile' }}'})">Juveniles<span class="vm-num">{{ juvenile_count }}</span></button>
+                {% endif %}
                 {# The out-of-area frames were only reachable from the stat link
                    in the header, which is easy to miss and gone once you have
                    scrolled. Same checkbox treatment as Starred. #}
@@ -204,6 +217,7 @@
                 {% if active_posted %}<button type="button" class="chip" onclick="birdsGo(null,{posted:''})">{{ icon('inbox') }} posted {{ active_posted_display }} <span>&times;</span></button>{% endif %}
                 {% if active_month %}<button type="button" class="chip" onclick="birdsGo(null,{month:''})">{{ icon('calendar') }} every {{ active_month_display }} <span>&times;</span></button>{% endif %}
                 {% if active_loc %}<button type="button" class="chip" onclick="birdsGo(null,{loc:''})">{{ icon('pin') }} {{ active_loc }} <span>&times;</span></button>{% endif %}
+                {% if active_age %}<button type="button" class="chip" onclick="birdsGo(null,{age:''})">Juveniles <span>&times;</span></button>{% endif %}
                 {% if active_media %}<button type="button" class="chip" onclick="birdsGo(null,{media:''})">{% if active_media == 'video' %}{{ icon('play') }} Videos{% else %}Photos{% endif %} <span>&times;</span></button>{% endif %}
                 {% if active_area %}<button type="button" class="chip" onclick="birdsGo(null,{area:''})">{% if active_area == 'elsewhere' %}Out of area {{ icon('alert') }}{% else %}North Andover{% endif %} <span>&times;</span></button>{% endif %}
                 {% if active_family %}<button type="button" class="chip" onclick="birdsGo(null,{family:''})">{{ active_family }} <span>&times;</span></button>{% endif %}
@@ -217,7 +231,7 @@
         </div>
         {% endif %}
         <script>
-            window.BIRDS_ACTIVE = { bird: {{ active_bird|tojson }}, family: {{ active_family|tojson }}, area: {{ active_area|tojson }}, media: {{ active_media|tojson }}, sort: {{ active_sort|tojson }}, loc: {{ active_loc|tojson }}, on: {{ active_on|tojson }}, posted: {{ active_posted|tojson }}, month: {{ (active_month or "")|tojson }}, seed: {{ active_seed|tojson }}, review: {{ active_review|tojson }}, star: {{ ('1' if active_star else '')|tojson }} };
+            window.BIRDS_ACTIVE = { bird: {{ active_bird|tojson }}, family: {{ active_family|tojson }}, area: {{ active_area|tojson }}, media: {{ active_media|tojson }}, sort: {{ active_sort|tojson }}, loc: {{ active_loc|tojson }}, on: {{ active_on|tojson }}, posted: {{ active_posted|tojson }}, month: {{ (active_month or "")|tojson }}, seed: {{ active_seed|tojson }}, review: {{ active_review|tojson }}, star: {{ ('1' if active_star else '')|tojson }}, age: {{ active_age|tojson }} };
             window.LOC_PLACE = {{ loc_place_map|tojson }};
             function birdsGo(ev, over) {
                 if (ev) ev.preventDefault();
@@ -243,6 +257,7 @@
                 // Starred composes with every other filter, so it is never cleared
                 // by the mutual-exclusion rules above.
                 if (a.star) p.set("star", a.star);
+                if (a.age) p.set("age", a.age);
                 if (a.loc) p.set("loc", a.loc);
                 if (a.on) p.set("on", a.on);
                 if (a.posted) p.set("posted", a.posted);

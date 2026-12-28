@@ -707,7 +707,7 @@ def birds_gallery():
     seed = request.args.get("seed") or ""
     unscoped = not any(request.args.get(k) for k in (
         "bird", "family", "area", "media", "loc", "on", "posted", "star",
-        "month", "sort", "review", "start"))
+        "month", "sort", "review", "start", "age"))
     if not seed.isdigit() and unscoped:
         # Public: a fresh seed each visit (feels fresh), pinned per URL so
         # reloads/back are stable. Curate: a STABLE seed derived from the data
@@ -731,7 +731,15 @@ def birds_gallery():
     all_shots = birds.load_gallery(shuffle=True)
     groups = birds.species_groups(all_shots)
     out_of_area = birds.out_of_area_species(all_shots)
-    active_birds = birds.resolve_species_list(request.args.get("bird") or "", groups)
+    # Life stage composes with every other filter, like Starred. Typing
+    # "juvenile" (or "juv", "baby", "fledgling"...) into the search box lands
+    # in ?bird=; it is lifted out here and becomes the facet.
+    bird_terms = [t for t in (request.args.get("bird") or "").split(",") if t.strip()]
+    age = "juvenile" if (request.args.get("age") or "").strip() == "juvenile" else ""
+    if any(t.strip().lower() in birds.AGE_TERMS for t in bird_terms):
+        age = "juvenile"
+        bird_terms = [t for t in bird_terms if t.strip().lower() not in birds.AGE_TERMS]
+    active_birds = birds.resolve_species_list(",".join(bird_terms), groups)
     bird = ",".join(active_birds)  # canonical comma-list for the frame filters
     family = (request.args.get("family") or "").strip()
     if family not in birds._FAMILY_ORDER:
@@ -818,6 +826,10 @@ def birds_gallery():
     # overriding the random/lead-in order, in curate as well as public.
     if sort:
         shots = birds.sort_frames(shots, sort)
+    # Counted before the age filter, so the menu shows how many are on offer.
+    juvenile_count = sum(1 for f in shots if f.get("age") == "juvenile")
+    if age:
+        shots = [f for f in shots if f.get("age") == age]
     if star_only:
         shots = [f for f in shots if f.get("star")]
     elif not sort and not start_tokens:
@@ -905,6 +917,7 @@ def birds_gallery():
                          for fam, sp in display_groups],
             "species": [{"n": nm, "f": fam, "c": ct}
                         for fam, sp in display_groups for nm, ct in sp],
+            "juveniles": birds.juvenile_total(all_shots),
         },
         family_counts=family_counts,
         species_count=total,
@@ -919,6 +932,8 @@ def birds_gallery():
         active_sort=sort,
         mosaic_n=mosaic_n,
         active_star=star_only,
+        active_age=age,
+        juvenile_count=juvenile_count,
         star_count=sum(1 for f in shots if f.get('star')),
         # Frame-level, unlike away_count above, which counts SPECIES. The menu
         # filters frames, so it has to report the number it will actually show.
@@ -1006,7 +1021,10 @@ def _field_tiles(shots, prefer=()):
                 "vsrc": (vlist[i] if (i < len(vlist) and vlist[i]) else None),
                 "w": (dm[0] if dm else 0), "h": (dm[1] if dm else 0),
                 "name": nm, "fam": fam, "slug": birds._species_slug(nm),
-                "note": birds.sign_note(raw) or sh.get("note"),
+                # "nest" / "rookery", else "juvenile" for a young bird. A frame
+                # carries its age already; a whole post works it out per frame.
+                "note": birds.sign_note(raw) or sh.get("note")
+                        or (sh.get("age") if "age" in sh else birds.frame_age(sh, i, raw, names)),
                 "vid": 1 if (i < len(vlist) and vlist[i]) else 0,
                 "away": 1 if (i < len(areas) and areas[i] == "away") else 0,
                 "where": (locs[i] if (i < len(locs) and locs[i]) else sh.get("location")),
@@ -1320,6 +1338,7 @@ def _species_payload(slug):
                  "hid": 1 if key in _hidden else 0,
                  # "nest" / "rookery": a sign of the bird, said in the caption
                  "note": f.get("note"),
+                 "age": f.get("age"),
                  }
         if _curate:
             # The fields the overlay could not edit, because it was never sent
