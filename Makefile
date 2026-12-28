@@ -1,4 +1,4 @@
-.PHONY: ci test run hooks pull-curations push-curations wildlife wildlife-publish deploy site-videos
+.PHONY: ci test run hooks pull-curations push-curations wildlife wildlife-publish deploy site-videos bans unban
 
 ## deploy: package from a clean production venv, stamp version.txt, ship it.
 ## Always deploy with this, never bare `zappa update` — zappa zeroes file mtimes in
@@ -76,6 +76,20 @@ site-videos:
 		$(MAKE) deploy; \
 	fi
 	@$(SITE_PY) birds_manual.py --mark-published
+
+## bans: list IPs botguard has jailed (honeypot traps), newest ban first
+bans:
+	@aws dynamodb scan --table-name website-bot-bans --output json | python3 -c "import json,sys,time; \
+		items=json.load(sys.stdin)['Items']; now=time.time(); \
+		rows=sorted(items, key=lambda i: -int(i['banned_until']['N'])); \
+		[print('%-40s %-8s %-10s x%s  %s' % (i['ip']['S'], 'BANNED' if int(i['banned_until']['N'])>now else 'expired', \
+		i.get('last_trap',{}).get('S',''), i.get('count',{}).get('N','1'), i.get('last_path',{}).get('S',''))) for i in rows]; \
+		print(len([i for i in items if int(i['banned_until']['N'])>now]), 'active of', len(items))"
+
+## unban: lift a ban now, e.g. make unban IP=1.2.3.4 (each Lambda instance notices within a minute)
+unban:
+	@test -n "$(IP)" || (echo "usage: make unban IP=1.2.3.4" && exit 1)
+	aws dynamodb delete-item --table-name website-bot-bans --key '{"ip": {"S": "$(IP)"}}'
 
 ## hooks: install the git pre-push hook that runs `earthly +test`
 hooks:

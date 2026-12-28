@@ -14,6 +14,7 @@ from flask_compress import Compress
 
 import birds
 import blog
+import botguard
 import kindle
 import live_labels
 
@@ -25,6 +26,33 @@ Compress(app)  # gzip/brotli responses — the gallery page is ~3 MB of HTML oth
 # fetch them together while the instance starts (birds.prefetch).
 if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
     birds.prefetch()
+
+
+@app.before_request
+def _bot_guard():
+    """Honeypot traps + fail2ban-style bans (botguard). Registered first, so a
+    banned IP costs one cached dict lookup and nothing else runs."""
+    ip = request.remote_addr or ""
+    if botguard.exempt(ip):
+        return None
+    if botguard.banned_until(ip):
+        botguard.log("blocked", ip=ip, path=request.path[:200])
+        return app.response_class("Forbidden\n", status=403, mimetype="text/plain")
+    trap = botguard.classify(request.method, request.path)
+    if not trap or _curate_authed():      # Scott poking at his own traps
+        return None
+    botguard.log("trap", ip=ip, trap=trap, method=request.method, path=request.path[:200],
+                 ua=request.headers.get("User-Agent", "")[:200])
+    try:
+        if trap != "login" or botguard.strike(ip):   # a login view is one strike
+            botguard.ban(ip, trap, request.path)
+    except Exception as exc:  # noqa: BLE001 - a store failure must not break the response
+        botguard.log("error", where="ban", error=str(exc)[:200])
+    if trap in ("login", "login-post"):
+        # Looks like any self-hosted admin. Whatever is typed is never read.
+        return render_template("admin_login.html", error=trap == "login-post"), \
+            (401 if trap == "login-post" else 200)
+    return render_template("404.html", title="Not found"), 404
 
 
 @app.after_request
@@ -140,7 +168,10 @@ def _inject_asset_version():
 
 @app.route("/robots.txt")
 def robots():
-    body = "User-agent: *\nAllow: /\nSitemap: {}/sitemap.xml\n".format(SITE_URL)
+    # /_x/ is the honeypot (botguard): linked invisibly from every page and
+    # forbidden here, so only a crawler that ignores robots.txt ever asks for it.
+    body = ("User-agent: *\nAllow: /\nDisallow: {}\nSitemap: {}/sitemap.xml\n"
+            .format(botguard.TRAP_PREFIX, SITE_URL))
     return app.response_class(body, mimetype="text/plain")
 
 

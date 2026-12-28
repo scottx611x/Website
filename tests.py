@@ -1703,6 +1703,69 @@ class SideYardIngestTestCase(unittest.TestCase):
         self.assertIn("eastern screech-owl", si.EXCLUDE)
 
 
+class BotGuardTestCase(unittest.TestCase):
+    """Honeypot traps and fail2ban-style bans (botguard)."""
+    BOT = {"REMOTE_ADDR": "45.33.12.9"}
+
+    def setUp(self):
+        import botguard
+        botguard.reset()
+        self.bg = botguard
+        self.c = index.app.test_client()
+
+    def get(self, path, ip=None, **kw):
+        return self.c.get(path, environ_base={"REMOTE_ADDR": ip or self.BOT["REMOTE_ADDR"]}, **kw)
+
+    def test_scanner_path_bans_then_blocks(self):
+        self.assertEqual(self.get("/wp-content/plugins/x.php").status_code, 404)
+        self.assertEqual(self.get("/").status_code, 403)
+        self.assertEqual(self.get("/", ip="64.62.1.7").status_code, 200)   # others unaffected
+
+    def test_hidden_link_bans(self):
+        self.assertIn(b'href="/_x/', self.get("/", ip="64.62.1.8").data)
+        self.assertEqual(self.get("/_x/archive-index").status_code, 404)
+        self.assertEqual(self.get("/projects").status_code, 403)
+
+    def test_fake_login_strike_then_ban(self):
+        r = self.get("/admin")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b"Sign in", r.data)
+        self.assertEqual(self.get("/").status_code, 200)       # one view is only a strike
+        self.get("/wp-login.php")                               # second strike
+        self.assertEqual(self.get("/").status_code, 403)
+
+    def test_fake_login_post_bans(self):
+        r = self.c.post("/login", data={"log": "admin", "pwd": "hunter2"},
+                        environ_base=self.BOT)
+        self.assertEqual(r.status_code, 401)
+        self.assertIn(b"Invalid username or password", r.data)
+        self.assertEqual(self.get("/").status_code, 403)
+
+    def test_loopback_and_allow_list_exempt(self):
+        self.assertEqual(self.get("/.env", ip="127.0.0.1").status_code, 404)
+        self.assertEqual(self.get("/", ip="127.0.0.1").status_code, 200)
+        with mock.patch.dict("os.environ", {"BOT_ALLOW": "66.249.64.0/19"}):
+            self.get("/.git/config", ip="66.249.70.5")
+            self.assertEqual(self.get("/", ip="66.249.70.5").status_code, 200)
+
+    def test_repeat_offender_gets_a_week(self):
+        self.assertEqual(self.bg.ban("45.33.12.50", "scanner", "/.env"), self.bg.FIRST_BAN)
+        self.assertEqual(self.bg.ban("45.33.12.50", "scanner", "/.env"), self.bg.REPEAT_BAN)
+
+    def test_real_paths_never_trap(self):
+        for path in ("/", "/birds", "/birds/live", "/birds/stats", "/photography", "/projects",
+                     "/static/css/site.css", "/static/js/nodes.js", "/birds/kindle.png",
+                     "/birds/species/barred-owl.json", "/robots.txt", "/sitemap.xml",
+                     "/.well-known/security.txt", "/curate/login", "/s/abc123", "/archive"):
+            self.assertIsNone(self.bg.classify("GET", path), path)
+        for rule in index.app.url_map.iter_rules():
+            if "<" not in rule.rule:
+                self.assertIsNone(self.bg.classify("GET", rule.rule), rule.rule)
+
+    def test_robots_forbids_trap(self):
+        self.assertIn(b"Disallow: /_x/", self.get("/robots.txt", ip="127.0.0.1").data)
+
+
 if __name__ == "__main__":
     unittest.main()
 

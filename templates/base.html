@@ -179,6 +179,10 @@
     </main>
 
     <footer class="site-footer">
+        {# Honeypot (botguard): invisible, unfocusable, hidden from screen readers and
+           forbidden by robots.txt, so only a crawler ignoring all of that follows it. #}
+        <a href="/_x/archive-index" rel="nofollow" tabindex="-1" aria-hidden="true"
+           style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">archive index</a>
         <div class="footer-inner">
             <div class="footer-brand">
                 <p>Scott Ouellette. Engineer and bird photographer in North Andover, Massachusetts.</p>

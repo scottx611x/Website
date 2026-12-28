@@ -41,7 +41,8 @@
         "environment_variables": {
             "BIRDS_USE_S3": "1",
             "BIRDS_S3_BUCKET": "birds-scott-ouellette",
-            "MEDIA_CDN": "d3jl5os20w4gop.cloudfront.net"
+            "MEDIA_CDN": "d3jl5os20w4gop.cloudfront.net",
+            "BOT_BANS_TABLE": "website-bot-bans"
         },
         "extra_permissions": [
             {
@@ -66,6 +67,15 @@
                     "s3:ListBucket"
                 ],
                 "Resource": "arn:aws:s3:::birds-scott-ouellette"
+            },
+            {
+                "Effect": "Allow",
+                "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem",
+                    "dynamodb:Scan"
+                ],
+                "Resource": "arn:aws:dynamodb:us-east-1:386710959426:table/website-bot-bans"
             }
         ],
         "events": [
