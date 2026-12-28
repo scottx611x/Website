@@ -1,8 +1,8 @@
 [
   {
     "id": "641e57fe2327",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/641e57fe2327.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/641e57fe2327.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/641e57fe2327c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/641e57fe2327c.jpg",
     "title": "Eastern Chipmunk",
     "species": "Eastern Chipmunk (Tamias striatus)",
     "location": "",
@@ -12,12 +12,18 @@
       "chipmunk"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/641e57fe2327.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/641e57fe2327.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "4a8471e0511b",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/4a8471e0511b.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/4a8471e0511b.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/4a8471e0511bc.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/4a8471e0511bc.jpg",
     "title": "American Mink",
     "species": "American Mink (Neogale vison)",
     "location": "",
@@ -27,7 +33,13 @@
       "mink"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/4a8471e0511b.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/4a8471e0511b.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "fd8e701c55cc",
@@ -79,8 +91,8 @@
   },
   {
     "id": "94765bcaaeb7",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/94765bcaaeb7.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/94765bcaaeb7.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/94765bcaaeb7c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/94765bcaaeb7c.jpg",
     "title": "White Tailed Deer",
     "species": "White-tailed Deer (Odocoileus virginianus)",
     "location": "",
@@ -90,12 +102,18 @@
       "deer"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1366,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/94765bcaaeb7.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/94765bcaaeb7.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "b523576976a8",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/b523576976a8.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/b523576976a8.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/b523576976a8c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/b523576976a8c.jpg",
     "title": "White Tailed Deer",
     "species": "White-tailed Deer (Odocoileus virginianus)",
     "location": "",
@@ -105,12 +123,18 @@
       "deer"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/b523576976a8.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/b523576976a8.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "a66940424203",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a66940424203.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a66940424203.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a66940424203c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a66940424203c.jpg",
     "title": "Vizsla",
     "species": "Domestic Dog (Canis familiaris)",
     "location": "",
@@ -120,12 +144,18 @@
       "dog"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/a66940424203.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/a66940424203.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "899473d2d958",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/899473d2d958.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/899473d2d958.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/899473d2d958c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/899473d2d958c.jpg",
     "title": "Vizsla",
     "species": "Domestic Dog (Canis familiaris)",
     "location": "",
@@ -135,7 +165,13 @@
       "dog"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/899473d2d958.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/899473d2d958.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "30609a742da0",
@@ -155,8 +191,8 @@
   },
   {
     "id": "909d8f8a78e3",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/909d8f8a78e3.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/909d8f8a78e3.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/909d8f8a78e3c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/909d8f8a78e3c.jpg",
     "title": "Coyote",
     "species": "Coyote (Canis latrans)",
     "location": "",
@@ -166,7 +202,13 @@
       "coyote"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1366,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/909d8f8a78e3.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/909d8f8a78e3.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "55f5661d7f64",
@@ -218,8 +260,8 @@
   },
   {
     "id": "3aaff9699056",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/3aaff9699056.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/3aaff9699056.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/3aaff9699056c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/3aaff9699056c.jpg",
     "title": "Coyote",
     "species": "Coyote (Canis latrans)",
     "location": "",
@@ -229,7 +271,13 @@
       "coyote"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/3aaff9699056.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/3aaff9699056.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "6a6f8bfd64aa",
@@ -990,8 +1038,8 @@
   },
   {
     "id": "14ff56cd575d",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/14ff56cd575d.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/14ff56cd575d.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/14ff56cd575dc.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/14ff56cd575dc.jpg",
     "title": "White Tailed Deer",
     "species": "White-tailed Deer (Odocoileus virginianus)",
     "location": "",
@@ -1001,7 +1049,13 @@
       "deer"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/14ff56cd575d.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/14ff56cd575d.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "5cbc60f88f2a",
@@ -1035,8 +1089,8 @@
   },
   {
     "id": "42136efb5246",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/42136efb5246.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/42136efb5246.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/42136efb5246c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/42136efb5246c.jpg",
     "title": "Black Squirrel",
     "species": "Eastern Gray Squirrel, black morph (Sciurus carolinensis)",
     "location": "",
@@ -1046,7 +1100,13 @@
       "squirrel"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/42136efb5246.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/42136efb5246.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "60b61a5a6297",
@@ -1363,8 +1423,8 @@
   },
   {
     "id": "1a3913e89956",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/1a3913e89956.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/1a3913e89956.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/1a3913e89956c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/1a3913e89956c.jpg",
     "title": "American Beaver",
     "species": "North American Beaver (Castor canadensis)",
     "location": "",
@@ -1374,12 +1434,18 @@
       "beaver"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1366,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/1a3913e89956.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/1a3913e89956.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "64be58e207d3",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/64be58e207d3.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/64be58e207d3.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/64be58e207d3c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/64be58e207d3c.jpg",
     "title": "American Beaver",
     "species": "North American Beaver (Castor canadensis)",
     "location": "",
@@ -1389,7 +1455,13 @@
       "beaver"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/64be58e207d3.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/64be58e207d3.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "98d26d2df621",
@@ -1483,8 +1555,8 @@
   },
   {
     "id": "2e1c1a32a3c8",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/2e1c1a32a3c8.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/2e1c1a32a3c8.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/2e1c1a32a3c8c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/2e1c1a32a3c8c.jpg",
     "title": "Eastern Cottontail",
     "species": "Eastern Cottontail (Sylvilagus floridanus)",
     "location": "",
@@ -1494,7 +1566,13 @@
       "rabbit"
     ],
     "w": 2048,
-    "h": 1365
+    "h": 1365,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/2e1c1a32a3c8.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/2e1c1a32a3c8.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "70fd9bb7fdd1",
@@ -2000,8 +2078,8 @@
   },
   {
     "id": "04b05d99a14e",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/04b05d99a14e.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/04b05d99a14e.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/04b05d99a14ec.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/04b05d99a14ec.jpg",
     "title": "Eastern Cottontail",
     "species": "Eastern Cottontail",
     "location": "",
@@ -2010,8 +2088,14 @@
       "mammal",
       "rabbit"
     ],
-    "w": 2048,
-    "h": 1365
+    "w": 1194,
+    "h": 796,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/04b05d99a14e.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/04b05d99a14e.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "789290187821",
@@ -2031,8 +2115,8 @@
   },
   {
     "id": "37337d285fee",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/37337d285fee.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/37337d285fee.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/37337d285feec.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/37337d285feec.jpg",
     "title": "Eastern Cottontail",
     "species": "Eastern Cottontail",
     "location": "",
@@ -2041,8 +2125,14 @@
       "mammal",
       "rabbit"
     ],
-    "w": 2048,
-    "h": 1365
+    "w": 1399,
+    "h": 933,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/37337d285fee.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/37337d285fee.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "d98b3cf6e4d2",
@@ -2328,8 +2418,8 @@
   },
   {
     "id": "270e56e7d4b1",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/270e56e7d4b1.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/270e56e7d4b1.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/270e56e7d4b1c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/270e56e7d4b1c.jpg",
     "title": "Groundhog",
     "species": "Groundhog",
     "location": "Annie L. Sargent School",
@@ -2337,8 +2427,14 @@
     "tags": [
       "mammal"
     ],
-    "w": 2048,
-    "h": 1365
+    "w": 1127,
+    "h": 751,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/270e56e7d4b1.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/270e56e7d4b1.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "c00997a2b123",
@@ -2473,8 +2569,8 @@
   },
   {
     "id": "6e75a035354c",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/6e75a035354c.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/6e75a035354c.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/6e75a035354cc.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/6e75a035354cc.jpg",
     "title": "White-tailed Deer",
     "species": "White-tailed Deer",
     "location": "Annie L. Sargent School",
@@ -2482,13 +2578,19 @@
     "tags": [
       "mammal"
     ],
-    "w": 2048,
-    "h": 1365
+    "w": 1536,
+    "h": 1024,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/6e75a035354c.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/6e75a035354c.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "d17753f9c247",
-    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/d17753f9c247.jpg",
-    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/d17753f9c247.jpg",
+    "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/d17753f9c247c.jpg",
+    "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/d17753f9c247c.jpg",
     "title": "Eastern Cottontail",
     "species": "Eastern Cottontail",
     "location": "Rea St.",
@@ -2497,8 +2599,14 @@
       "mammal",
       "rabbit"
     ],
-    "w": 2048,
-    "h": 1365
+    "w": 1127,
+    "h": 751,
+    "uncropped": {
+      "image": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/images/d17753f9c247.jpg",
+      "thumb": "https://birds-scott-ouellette.s3.amazonaws.com/wildlife/thumbs/d17753f9c247.jpg",
+      "w": 2048,
+      "h": 1365
+    }
   },
   {
     "id": "b5b4896d77bf",
