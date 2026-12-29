@@ -2237,8 +2237,23 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
     // swap in the full frame (~330 KB) when it lands. Beats a blank stage.
     var full = f.full || f.thumb;
     var pre = new Image();
+    // The stand-in thumbnail is smaller (640px) than the full frame, and the
+    // <img> sizes itself from whatever it holds — so the photo shrank to the
+    // thumb's size, then jumped back up when the full frame landed. When the
+    // frame's real size is known, hold the box at the size the full frame
+    // will draw at, so the swap only sharpens it.
+    img.style.width = img.style.height = "";
+    function holdSize() {
+      if (!(f.w > 0 && f.h > 0)) return;
+      var cs = getComputedStyle(stage), mh = parseFloat(getComputedStyle(img).maxHeight);
+      var aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var s = Math.min(1, aw > 0 ? aw / f.w : 1, mh > 0 ? mh / f.h : 1);
+      img.style.width = Math.round(f.w * s) + "px";
+      img.style.height = Math.round(f.h * s) + "px";
+    }
     function done() {
       if (frames[fi] !== f) return;             // a later frame owns the stage
+      img.style.width = img.style.height = "";
       img.src = full;
       img.classList.remove("loading", "stale");
       setBusy(false);
@@ -2257,6 +2272,7 @@ html.bf-zooming.bf-zoom-in::view-transition-new(root){animation-name:bfZoomInNew
       setBusy(true);
       if (f.thumb && f.thumb !== full) {
         img.onload = function () { img.parentNode.classList.remove("blank"); };
+        holdSize();
         img.src = f.thumb;
         img.classList.remove("stale");
         img.classList.add("loading");
