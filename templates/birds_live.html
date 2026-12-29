@@ -389,6 +389,10 @@
   body.lv-staged .site-nav:not(.scrolled) .brand,
   body.lv-staged .site-nav:not(.scrolled) nav a{color:var(--paper)}
   body.lv-staged .site-nav:not(.scrolled) .nav-burger span{background:rgba(244,241,233,.94)}
+  /* The stage pulls itself up under the nav and paints over anything before it,
+     so the offline banner only pushed it down, leaving a blank paper strip under
+     the nav. On the stage the status line already says "station offline". */
+  body.lv-staged .lv-offline{display:none}
   .livewire .lv-stage{--gut:clamp(18px,2.8vw,40px); --reelh:96px; --voice:74px;
     position:relative; isolation:isolate; width:100vw; left:50%; margin:-4rem 0 0 -50vw;
     height:100svh; min-height:560px; max-height:1100px; overflow:hidden; background:var(--ink); color:var(--paper)}
